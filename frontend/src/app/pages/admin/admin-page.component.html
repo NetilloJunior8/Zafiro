@@ -1,0 +1,487 @@
+<section class="admin-section">
+  <div class="container">
+    @if (!token()) {
+      <div class="login-card glass-panel">
+        <span class="section-eyebrow">Acceso Privado</span>
+        <h1>Grupo Zafiro</h1>
+        <p>Inicia sesión con tu correo autorizado para administrar las 3 sedes, fotos, precios y cotizaciones.</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="login()">
+          <div class="field-group">
+            <label for="admEmail">Correo electrónico</label>
+            <input
+              id="admEmail"
+              type="email"
+              formControlName="email"
+              placeholder="correo@grupozafiro.mx"
+              autocomplete="email"
+            />
+          </div>
+          <div class="field-group">
+            <label for="admPass">Contraseña</label>
+            <input
+              id="admPass"
+              type="password"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+          </div>
+
+          @if (loginError(); as err) {
+            <div class="admin-error" role="alert">{{ err }}</div>
+          }
+
+          <button type="submit" class="btn-primary full" [disabled]="loggingIn()">
+            {{ loggingIn() ? 'Verificando...' : 'Ingresar' }}
+          </button>
+        </form>
+
+        <a routerLink="/" class="back-link">← Volver al sitio público</a>
+      </div>
+    } @else {
+      <div class="admin-topbar">
+        <div>
+          <div class="topbar-meta">
+            <span class="section-eyebrow">Sesión: {{ emailLabel() }}</span>
+            @if (systemConfig(); as cfg) {
+              <span class="cloud-pill" [class.connected]="cfg.supabaseConnected">
+                {{ cfg.databaseMode }} · {{ cfg.storageMode }}
+              </span>
+            }
+          </div>
+          <h1>Panel Administrativo Grupo Zafiro</h1>
+        </div>
+        <div class="topbar-actions">
+          <a routerLink="/" class="btn-ghost">Ver Web Pública</a>
+          <button type="button" class="btn-ghost" (click)="logout()">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      @if (actionMessage(); as msg) {
+        <div class="admin-toast">{{ msg }}</div>
+      }
+      @if (errorMessage(); as err) {
+        <div class="admin-error" role="alert">{{ err }}</div>
+      }
+
+      @if (dashboard(); as db) {
+        <div class="kpi-grid tabular-nums">
+          <div class="kpi-card glass-panel">
+            <span>Sedes Activas</span>
+            <strong>{{ db.totalVenues }}</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span>Paquetes Publicados</span>
+            <strong>{{ db.activePackages }}</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span>Cotizaciones Nuevas</span>
+            <strong>{{ db.newQuotes }}</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span>Eventos Bloqueados</span>
+            <strong>{{ db.blockedSecurityEvents }}</strong>
+          </div>
+        </div>
+      }
+
+      <div class="admin-tabs">
+        <button type="button" [class.active]="activeTab() === 'quotes'" (click)="activeTab.set('quotes')">
+          Cotizaciones ({{ quotes().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'venues'" (click)="activeTab.set('venues')">
+          Salones ({{ venues().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'packages'" (click)="activeTab.set('packages')">
+          Paquetes ({{ packages().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'addons'" (click)="activeTab.set('addons')">
+          Extras ({{ addons().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'gallery'" (click)="activeTab.set('gallery')">
+          Galería ({{ galleryItems().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'dates'" (click)="activeTab.set('dates')">
+          Fechas ({{ bookedDates().length }})
+        </button>
+        <button type="button" [class.active]="activeTab() === 'access'" (click)="activeTab.set('access')">
+          Accesos &amp; Supabase
+        </button>
+        <button type="button" [class.active]="activeTab() === 'security'" (click)="activeTab.set('security')">
+          Seguridad ({{ securityEvents().length }})
+        </button>
+      </div>
+
+      @if (activeTab() === 'quotes') {
+        <div class="admin-panel glass-panel">
+          <h2>Solicitudes de Cotización</h2>
+          @if (quotes().length === 0) {
+            <p class="empty-note">Aún no hay solicitudes registradas.</p>
+          } @else {
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Sede</th>
+                    <th>Cliente</th>
+                    <th>Evento &amp; Fecha</th>
+                    <th>Total Est.</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (q of quotes(); track q.id) {
+                    <tr>
+                      <td><strong>{{ q.referenceCode }}</strong></td>
+                      <td>{{ q.venueName }}</td>
+                      <td>{{ q.clientName }}<br /><small>{{ q.clientPhone }}</small></td>
+                      <td>{{ q.eventType }} · {{ q.eventDate }}<br /><small>{{ q.guestCount }} pers.</small></td>
+                      <td class="tabular-nums">{{ formatMxn(q.estimatedTotal) }}</td>
+                      <td>
+                        <select [value]="q.status" (change)="updateStatus(q.id, $event)">
+                          <option value="NUEVA">NUEVA</option>
+                          <option value="CONTACTADA">CONTACTADA</option>
+                          <option value="CONFIRMADA">CONFIRMADA</option>
+                          <option value="CANCELADA">CANCELADA</option>
+                        </select>
+                      </td>
+                      <td>
+                        <a [href]="clientReplyWhatsAppUrl(q)" target="_blank" rel="noopener noreferrer" class="wa-reply-link">
+                          Responder WhatsApp ↗
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'venues') {
+        <div class="admin-panel glass-panel">
+          <h2>Editar Información y Fotos de las 3 Sedes</h2>
+          <div class="venue-selector-row">
+            @for (v of venues(); track v.id) {
+              <button
+                type="button"
+                class="venue-chip"
+                [class.active]="selectedVenueId() === v.id"
+                (click)="selectVenueForEdit(v)"
+              >
+                {{ v.shortName }}
+              </button>
+            }
+          </div>
+
+          <form [formGroup]="venueForm" (ngSubmit)="saveVenue()" class="sub-form no-border">
+            <div class="hero-upload-row">
+              @if (venueForm.controls.heroImageUrl.value) {
+                <img [src]="venueForm.controls.heroImageUrl.value" alt="Vista previa portada" class="hero-preview-img" />
+              }
+              <div class="hero-upload-controls">
+                <label class="upload-label">Foto principal de la sede (JPG, PNG o WebP, máx. 5 MB)</label>
+                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onHeroFileSelected($event)" />
+                @if (uploadingHero()) {
+                  <small class="uploading-note">Subiendo y verificando imagen...</small>
+                }
+                <input type="text" formControlName="heroImageUrl" placeholder="/assets/... o /api/v1/media/..." />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="mini-field"><label>Nombre completo</label><input type="text" formControlName="name" /></div>
+              <div class="mini-field"><label>Nombre corto</label><input type="text" formControlName="shortName" /></div>
+              <div class="mini-field"><label>Tipo de área</label><input type="text" formControlName="areaType" /></div>
+              <div class="mini-field"><label>Frase / Tagline</label><input type="text" formControlName="tagline" /></div>
+              <div class="mini-field"><label>Teléfono</label><input type="text" formControlName="phone" /></div>
+              <div class="mini-field"><label>Instagram</label><input type="text" formControlName="instagramHandle" /></div>
+              <div class="mini-field"><label>Dirección</label><input type="text" formControlName="address" /></div>
+              <div class="mini-field"><label>Ciudad</label><input type="text" formControlName="city" /></div>
+              <div class="mini-field"><label>Capacidad mínima</label><input type="number" formControlName="minCapacity" /></div>
+              <div class="mini-field"><label>Capacidad máxima</label><input type="number" formControlName="maxCapacity" /></div>
+              <div class="mini-field"><label>URL WhatsApp</label><input type="text" formControlName="whatsappUrl" /></div>
+              <div class="mini-field"><label>URL Instagram</label><input type="text" formControlName="instagramUrl" /></div>
+            </div>
+            <div class="mini-field"><label>URL Google Maps</label><input type="text" formControlName="mapsUrl" /></div>
+            <div class="mini-field"><label>Descripción editorial</label><textarea rows="3" formControlName="description"></textarea></div>
+            <div class="mini-field"><label>Características destacadas (una por línea)</label><textarea rows="4" formControlName="featuresText"></textarea></div>
+
+            <button type="submit" class="btn-primary">Guardar Cambios de Sede</button>
+          </form>
+        </div>
+      }
+
+      @if (activeTab() === 'packages') {
+        <div class="admin-panel glass-panel">
+          <h2>Paquetes por Sede</h2>
+          <div class="admin-pkg-list">
+            @for (p of packages(); track p.id) {
+              <div class="admin-pkg-row">
+                <div>
+                  <span class="badge-mini">{{ p.venueName }}</span>
+                  <strong>{{ p.name }}</strong> — {{ formatMxn(p.basePrice) }} MXN
+                  <small>{{ p.minGuests }}–{{ p.maxGuests }} pers. · {{ p.badge || 'Sin etiqueta' }} · {{ p.active ? 'Activo' : 'Oculto' }}</small>
+                </div>
+                <div class="row-btns">
+                  <button type="button" class="btn-ghost" (click)="editPackage(p)">Editar</button>
+                  <button type="button" class="btn-ghost" (click)="togglePackageActive(p)">
+                    {{ p.active ? 'Desactivar' : 'Activar' }}
+                  </button>
+                  <button type="button" class="btn-ghost danger-btn" (click)="deletePackage(p.id)">Eliminar</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <form [formGroup]="newPackageForm" (ngSubmit)="createPackage()" class="sub-form">
+            <h3>{{ editingPackageId() !== null ? 'Editar Paquete Seleccionado' : 'Agregar Nuevo Paquete' }}</h3>
+            <div class="grid-3">
+              <select formControlName="venueSlug">
+                <option value="imperio-zafiro">Imperio Zafiro</option>
+                <option value="campestre-zafiro">Campestre Zafiro</option>
+                <option value="piscina-zafiro">Piscina Zafiro</option>
+              </select>
+              <input type="text" formControlName="name" placeholder="Nombre del paquete" />
+              <input type="text" formControlName="category" placeholder="Categoría (ej. Bodas)" />
+              <input type="text" formControlName="badge" placeholder="Etiqueta (ej. Tarifa Publicada IG)" />
+              <input type="text" formControlName="subtitle" placeholder="Descripción corta" />
+              <input type="number" formControlName="basePrice" placeholder="Precio base MXN" />
+              <input type="number" formControlName="depositAmount" placeholder="Apartado MXN" />
+              <input type="number" formControlName="minGuests" placeholder="Invitados mín." />
+              <input type="number" formControlName="maxGuests" placeholder="Invitados máx." />
+            </div>
+            <textarea rows="3" formControlName="includesText" placeholder="Una prestación por línea"></textarea>
+            <div class="row-btns">
+              <button type="submit" class="btn-primary">
+                {{ editingPackageId() !== null ? 'Guardar Cambios' : 'Guardar Paquete' }}
+              </button>
+              @if (editingPackageId() !== null) {
+                <button type="button" class="btn-ghost" (click)="cancelPackageEdit()">Cancelar</button>
+              }
+            </div>
+          </form>
+        </div>
+      }
+
+      @if (activeTab() === 'addons') {
+        <div class="admin-panel glass-panel">
+          <h2>Extras &amp; Servicios Opcionales</h2>
+          <div class="admin-pkg-list">
+            @for (a of addons(); track a.id) {
+              <div class="admin-pkg-row">
+                <div>
+                  <span class="badge-mini">{{ a.category }}</span>
+                  <strong>{{ a.name }}</strong> — {{ formatMxn(a.price) }} ({{ a.pricingType === 'PER_GUEST' ? 'por invitado' : 'fijo' }})
+                  <small>{{ a.description }} · {{ a.active ? 'Visible' : 'Oculto' }}</small>
+                </div>
+                <div class="row-btns">
+                  <button type="button" class="btn-ghost" (click)="editAddon(a)">Editar</button>
+                  <button type="button" class="btn-ghost" (click)="toggleAddonActive(a)">
+                    {{ a.active ? 'Ocultar' : 'Activar' }}
+                  </button>
+                  <button type="button" class="btn-ghost danger-btn" (click)="deleteAddon(a.id)">Eliminar</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <form [formGroup]="newAddonForm" (ngSubmit)="createAddon()" class="sub-form">
+            <h3>{{ editingAddonId() !== null ? 'Editar Extra Seleccionado' : 'Agregar Nuevo Extra' }}</h3>
+            <div class="grid-3">
+              <input type="text" formControlName="name" placeholder="Nombre del extra" />
+              <input type="text" formControlName="category" placeholder="Categoría (ej. Producción)" />
+              <input type="number" formControlName="price" placeholder="Precio MXN" />
+              <select formControlName="pricingType">
+                <option value="FLAT">Precio fijo</option>
+                <option value="PER_GUEST">Por invitado</option>
+              </select>
+              <input type="text" formControlName="description" placeholder="Descripción breve" />
+            </div>
+            <div class="row-btns">
+              <button type="submit" class="btn-primary">
+                {{ editingAddonId() !== null ? 'Guardar Cambios' : 'Guardar Extra' }}
+              </button>
+              @if (editingAddonId() !== null) {
+                <button type="button" class="btn-ghost" (click)="cancelAddonEdit()">Cancelar</button>
+              }
+            </div>
+          </form>
+        </div>
+      }
+
+      @if (activeTab() === 'gallery') {
+        <div class="admin-panel glass-panel">
+          <h2>Galería Editorial · Subida Real de Fotos</h2>
+
+          <form [formGroup]="newGalleryForm" (ngSubmit)="createGalleryItem()" class="sub-form no-border">
+            <div
+              class="dropzone"
+              [class.dragging]="dragActive()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="dragActive.set(false)"
+              (drop)="onDropGalleryFile($event)"
+            >
+              @if (newGalleryForm.controls.imageUrl.value) {
+                <img [src]="newGalleryForm.controls.imageUrl.value" alt="Vista previa" class="drop-preview" />
+              }
+              <div>
+                <strong>{{ uploadingGallery() ? 'Validando y subiendo imagen...' : 'Arrastra una foto aquí o selecciónala de tu dispositivo' }}</strong>
+                <small>Solo imágenes reales JPG, PNG o WebP (máx. 5 MB · verificación binaria anti-malware).</small>
+                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onGalleryFileSelected($event)" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <select formControlName="venueSlug">
+                <option value="imperio-zafiro">Imperio Zafiro</option>
+                <option value="campestre-zafiro">Campestre Zafiro</option>
+                <option value="piscina-zafiro">Piscina Zafiro</option>
+              </select>
+              <input type="text" formControlName="title" placeholder="Título editorial" />
+              <input type="text" formControlName="eventType" placeholder="Tipo (Boda, Pool Party, XV Años...)" />
+              <input type="text" formControlName="imageUrl" placeholder="URL automática al subir (o https://...)" />
+              <input type="text" formControlName="caption" placeholder="Descripción corta" />
+              <label class="checkbox-inline">
+                <input type="checkbox" formControlName="featured" /> Destacar en mosaico
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Publicar Foto en Galería</button>
+          </form>
+
+          <div class="admin-pkg-list">
+            @for (g of galleryItems(); track g.id) {
+              <div class="admin-pkg-row">
+                <div class="gallery-admin-item">
+                  <img [src]="g.imageUrl" [alt]="g.title" />
+                  <div>
+                    <span class="badge-mini">{{ g.venueName }} · {{ g.eventType }}</span>
+                    <strong>{{ g.title }}</strong>
+                    <small>{{ g.caption }}</small>
+                  </div>
+                </div>
+                <button type="button" class="btn-ghost danger-btn" (click)="deleteGalleryItem(g.id)">Eliminar</button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab() === 'dates') {
+        <div class="admin-panel glass-panel">
+          <h2>Fechas Ocupadas o Bloqueadas</h2>
+          <form [formGroup]="newDateForm" (ngSubmit)="addDate()" class="grid-4">
+            <select formControlName="venueSlug">
+              <option value="imperio-zafiro">Imperio Zafiro</option>
+              <option value="campestre-zafiro">Campestre Zafiro</option>
+              <option value="piscina-zafiro">Piscina Zafiro</option>
+            </select>
+            <input type="date" formControlName="eventDate" />
+            <select formControlName="status">
+              <option value="RESERVED">RESERVED</option>
+              <option value="BLOCKED">BLOCKED</option>
+            </select>
+            <input type="text" formControlName="note" placeholder="Nota (opcional)" />
+            <button type="submit" class="btn-primary">Bloquear Fecha</button>
+          </form>
+
+          <div class="admin-pkg-list">
+            @for (d of bookedDates(); track d.id) {
+              <div class="admin-pkg-row">
+                <div>
+                  <strong>{{ d.venue.shortName }}</strong> — {{ d.eventDate }} ({{ d.status }})
+                  <small>{{ d.note || 'Sin nota' }}</small>
+                </div>
+                <button type="button" class="btn-ghost" (click)="deleteDate(d.id)">Liberar</button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab() === 'access') {
+        <div class="admin-panel glass-panel">
+          <h2>Correos Autorizados &amp; Estado de Supabase</h2>
+
+          @if (systemConfig(); as cfg) {
+            <div class="supabase-status-box">
+              <div>
+                <strong>Base de datos activa:</strong> {{ cfg.databaseMode }}<br />
+                <strong>Almacenamiento de fotos:</strong> {{ cfg.storageMode }}
+              </div>
+              <small>
+                Para conectar tu proyecto Supabase: ejecuta <code>supabase/schema.sql</code> en el SQL Editor, define las variables
+                <code>ZAFIRO_SUPABASE_DB_URL</code>, <code>ZAFIRO_SUPABASE_URL</code>, <code>ZAFIRO_SUPABASE_ANON_KEY</code> y
+                <code>ZAFIRO_SUPABASE_SERVICE_KEY</code>, y arranca con <code>--spring.profiles.active=supabase</code>.
+              </small>
+            </div>
+          }
+
+          <div class="admin-pkg-list">
+            @for (u of adminUsers(); track u.id) {
+              <div class="admin-pkg-row">
+                <div>
+                  <span class="badge-mini">{{ u.role }}</span>
+                  <strong>{{ u.email || u.username }}</strong>
+                  <small>Usuario interno: {{ u.username }} · Intentos fallidos: {{ u.failedAttempts }}</small>
+                </div>
+                <button type="button" class="btn-ghost danger-btn" (click)="deleteAdminUser(u.id)">Revocar Acceso</button>
+              </div>
+            }
+          </div>
+
+          <form [formGroup]="newAdminUserForm" (ngSubmit)="createAdminUser()" class="sub-form">
+            <h3>Autorizar Nuevo Correo</h3>
+            <div class="grid-3">
+              <input type="email" formControlName="email" placeholder="nuevo@grupozafiro.mx" />
+              <input type="password" formControlName="password" placeholder="Contraseña segura (mín. 10)" />
+              <select formControlName="role">
+                <option value="EDITOR">EDITOR</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Agregar Cuenta</button>
+          </form>
+        </div>
+      }
+
+      @if (activeTab() === 'security') {
+        <div class="admin-panel glass-panel">
+          <h2>Registro de Auditoría y Defensa (Anti-Bots / Anti-SQLi / Uploads)</h2>
+          @if (securityEvents().length === 0) {
+            <p class="empty-note">Sin incidentes bloqueados hasta ahora.</p>
+          } @else {
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th>Severidad</th>
+                    <th>Ruta</th>
+                    <th>Detalle</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ev of securityEvents(); track ev.id) {
+                    <tr>
+                      <td><strong>{{ ev.eventType }}</strong></td>
+                      <td>{{ ev.severity }}</td>
+                      <td>{{ ev.path }}</td>
+                      <td>{{ ev.details }}</td>
+                      <td>{{ ev.createdAt }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

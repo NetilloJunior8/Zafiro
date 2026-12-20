@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: zafiro-backend
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: supabase
+      - key: ZAFIRO_SUPABASE_DB_URL
+        sync: false
+      - key: ZAFIRO_SUPABASE_DB_USER
+        sync: false
+      - key: ZAFIRO_SUPABASE_DB_PASSWORD
+        sync: false
+      - key: ZAFIRO_SUPABASE_URL
+        sync: false
+      - key: ZAFIRO_SUPABASE_ANON_KEY
+        sync: false
+      - key: ZAFIRO_SUPABASE_SERVICE_KEY
+        sync: false
+      - key: ZAFIRO_SUPABASE_BUCKET
+        value: zafiro-media
+      - key: ZAFIRO_CORS_ORIGINS
+        sync: false
+      - key: ZAFIRO_JWT_SECRET
+        generateValue: true
+      - key: ZAFIRO_CHALLENGE_SECRET
+        generateValue: true
+      - key: ZAFIRO_ADMIN_EMAIL
+        sync: false
+      - key: ZAFIRO_ADMIN_PASSWORD
+        sync: false

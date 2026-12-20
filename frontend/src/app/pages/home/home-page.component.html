@@ -1,0 +1,952 @@
+<!-- 01 · SAPPHIRE PRISM 3-PILLAR LIVING HERO -->
+<section class="prism-hero" [attr.data-hover]="heroHover()">
+  <div class="desktop-pillars">
+    @if (imperioVenue(); as imp) {
+      <article
+        class="pillar pillar-imperio"
+        [class.expanded]="heroHover() === 'imperio-zafiro'"
+        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'imperio-zafiro'"
+        (mouseenter)="heroHover.set('imperio-zafiro')"
+        (mouseleave)="heroHover.set('none')"
+        (mousemove)="onCurtainMouseMove($event)"
+      >
+        <img [src]="activeImperioHeroPhoto()" [alt]="imp.name" class="pillar-bg" />
+        <div class="pillar-spotlight"></div>
+        <div class="pillar-scrim imperio-scrim"></div>
+
+        <div class="pillar-top">
+          <span class="pillar-index">01</span>
+          <span class="pillar-logo-chip">
+            <img src="/assets/images/logos/imperio-original.png" alt="Imperio Zafiro" />
+          </span>
+        </div>
+
+        <div class="pillar-body">
+          <span class="pillar-meta">Salón Climatizado · {{ imp.minCapacity }}–{{ imp.maxCapacity }} pers.</span>
+          <h1 class="pillar-title">Imperio <em>Zafiro</em></h1>
+          <div class="pillar-actions">
+            <button type="button" class="btn-silk" (click)="setDossierVenue('imperio-zafiro'); scrollTo('salones')">
+              Descubrir →
+            </button>
+            <div class="reel-dots" role="group" aria-label="Fotos de Imperio Zafiro">
+              @for (p of imperioReelList(); track p; let idx = $index) {
+                <button
+                  type="button"
+                  [class.active]="imperioReelIdx() === idx"
+                  [attr.aria-label]="'Foto ' + (idx + 1)"
+                  (click)="imperioReelIdx.set(idx)"
+                ></button>
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+
+    @if (campestreVenue(); as cam) {
+      <article
+        class="pillar pillar-campestre"
+        [class.expanded]="heroHover() === 'campestre-zafiro'"
+        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'campestre-zafiro'"
+        (mouseenter)="heroHover.set('campestre-zafiro')"
+        (mouseleave)="heroHover.set('none')"
+        (mousemove)="onCurtainMouseMove($event)"
+      >
+        <img [src]="activeCampestreHeroPhoto()" [alt]="cam.name" class="pillar-bg" />
+        <div class="pillar-spotlight"></div>
+        <div class="pillar-scrim campestre-scrim"></div>
+
+        <div class="pillar-top">
+          <span class="pillar-index">02</span>
+          <span class="pillar-logo-chip">
+            <img src="/assets/images/logos/campestre-original.png" alt="Campestre Zafiro" />
+          </span>
+        </div>
+
+        <div class="pillar-body">
+          <span class="pillar-meta">Palapa &amp; Jardín · Hasta {{ cam.maxCapacity }} pers.</span>
+          <h2 class="pillar-title">Campestre <em>Zafiro</em></h2>
+          <div class="pillar-actions">
+            <button type="button" class="btn-silk" (click)="setDossierVenue('campestre-zafiro'); scrollTo('salones')">
+              Descubrir →
+            </button>
+            <div class="reel-dots" role="group" aria-label="Fotos de Campestre Zafiro">
+              @for (p of campestreReelList(); track p; let idx = $index) {
+                <button
+                  type="button"
+                  [class.active]="campestreReelIdx() === idx"
+                  [attr.aria-label]="'Foto ' + (idx + 1)"
+                  (click)="campestreReelIdx.set(idx)"
+                ></button>
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+
+    @if (piscinaVenue(); as pool) {
+      <article
+        class="pillar pillar-piscina"
+        [class.expanded]="heroHover() === 'piscina-zafiro'"
+        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'piscina-zafiro'"
+        (mouseenter)="heroHover.set('piscina-zafiro')"
+        (mouseleave)="heroHover.set('none')"
+        (mousemove)="onCurtainMouseMove($event)"
+      >
+        <img [src]="activePiscinaHeroPhoto()" [alt]="pool.name" class="pillar-bg" />
+        <div class="pillar-spotlight"></div>
+        <div class="pillar-scrim piscina-scrim"></div>
+
+        <div class="pillar-top">
+          <span class="pillar-index">03</span>
+          <span class="pillar-logo-chip circle">
+            <img src="/assets/images/logos/piscina-original.png" alt="Piscina Zafiro" />
+          </span>
+        </div>
+
+        <div class="pillar-body">
+          <span class="pillar-meta">Alberca &amp; Salón · {{ pool.minCapacity }}–{{ pool.maxCapacity }} pers.</span>
+          <h2 class="pillar-title">Piscina <em>Zafiro</em></h2>
+          <div class="pillar-actions">
+            <button type="button" class="btn-silk" (click)="setDossierVenue('piscina-zafiro'); scrollTo('salones')">
+              Descubrir →
+            </button>
+            <div class="reel-dots" role="group" aria-label="Fotos de Piscina Zafiro">
+              @for (p of piscinaReelList(); track p; let idx = $index) {
+                <button
+                  type="button"
+                  [class.active]="piscinaReelIdx() === idx"
+                  [attr.aria-label]="'Foto ' + (idx + 1)"
+                  (click)="piscinaReelIdx.set(idx)"
+                ></button>
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+
+    <div class="hero-light-toggle" role="group" aria-label="Ver fotos de día o de noche">
+      <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">
+        ☀ Día
+      </button>
+      <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">
+        ✦ Noche
+      </button>
+    </div>
+  </div>
+
+  <!-- MOBILE / IOS HERO -->
+  <div class="mobile-hero">
+    <div class="container mobile-hero-inner">
+      <span class="editorial-kicker">Culiacán, Sinaloa</span>
+      <h1 class="mobile-hero-title">
+        Tres espacios,<br /><em>una firma</em> Zafiro
+      </h1>
+
+      <div class="mobile-spot-tabs" role="tablist">
+        <button type="button" [class.active]="mobileSpotlight() === 'imperio-zafiro'" (click)="setMobileSpotlight('imperio-zafiro')">
+          Imperio
+        </button>
+        <button type="button" [class.active]="mobileSpotlight() === 'campestre-zafiro'" (click)="setMobileSpotlight('campestre-zafiro')">
+          Campestre
+        </button>
+        <button type="button" [class.active]="mobileSpotlight() === 'piscina-zafiro'" (click)="setMobileSpotlight('piscina-zafiro')">
+          Piscina
+        </button>
+      </div>
+
+      @if (activeMobileVenue(); as mv) {
+        <div class="mobile-stage-card">
+          <img [src]="heroPhotoForSlug(mv.slug)" [alt]="mv.name" />
+          <div class="mobile-stage-top">
+            <span class="mobile-logo-chip" [class.circle]="mv.slug === 'piscina-zafiro'">
+              <img [src]="mv.logoUrl" [alt]="mv.shortName" />
+            </span>
+            <div class="mobile-daynight">
+              <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">☀</button>
+              <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">✦</button>
+            </div>
+          </div>
+          <div class="mobile-stage-overlay">
+            <span class="mobile-stage-cap">{{ mv.areaType }} · {{ mv.minCapacity }}–{{ mv.maxCapacity }} pers.</span>
+            <h2>{{ mv.shortName }}</h2>
+            <div class="mobile-stage-btns">
+              <button type="button" class="btn-silk" (click)="exploreVenue(mv.slug)">Ver Paquetes</button>
+              <a
+                class="btn-whatsapp"
+                href="https://wa.me/526671984514?text=Hola%20Grupo%20Zafiro%2C%20me%20interesa%20cotizar%20un%20evento."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- FULL-WIDTH MINIMALIST SIGNATURE BAND (3 ORIGINAL LOGOS) -->
+<div class="signature-band">
+  <div class="container signature-inner">
+    <div class="sig-logos">
+      <app-brand-seal variant="trio" />
+    </div>
+    <div class="sig-meta tabular-nums">
+      <span><strong>3</strong> Sedes</span>
+      <i aria-hidden="true"></i>
+      <span><strong>30–500</strong> Invitados</span>
+      <i aria-hidden="true"></i>
+      <span><strong>CFDI</strong> Facturación</span>
+    </div>
+    <button type="button" class="btn-primary sig-cta" (click)="scrollTo('cotizador')">
+      Cotizar Evento →
+    </button>
+  </div>
+</div>
+
+<!-- 02 · INTERACTIVE SINGLE-STAGE VENUE DOSSIER -->
+<section id="salones" class="section-block">
+  <div class="container">
+    <div class="dossier-header" appReveal>
+      <div>
+        <span class="editorial-kicker">Colección de Espacios</span>
+        <h2>Elige un <em>escenario</em></h2>
+      </div>
+      <div class="dossier-tabs" role="tablist" aria-label="Explorar las 3 sedes">
+        <button
+          type="button"
+          class="dossier-tab"
+          [class.active]="activeDossierSlug() === 'imperio-zafiro'"
+          (click)="setDossierVenue('imperio-zafiro')"
+        >
+          <span>01</span>
+          <strong>Imperio</strong>
+        </button>
+        <button
+          type="button"
+          class="dossier-tab"
+          [class.active]="activeDossierSlug() === 'campestre-zafiro'"
+          (click)="setDossierVenue('campestre-zafiro')"
+        >
+          <span>02</span>
+          <strong>Campestre</strong>
+        </button>
+        <button
+          type="button"
+          class="dossier-tab"
+          [class.active]="activeDossierSlug() === 'piscina-zafiro'"
+          (click)="setDossierVenue('piscina-zafiro')"
+        >
+          <span>03</span>
+          <strong>Piscina</strong>
+        </button>
+        @if (themeService.activeTheme() !== 'grupo') {
+          <button type="button" class="dossier-reset" (click)="themeService.setTheme('grupo')" title="Volver al tema neutro">
+            ↺
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (activeDossierVenue(); as dv) {
+      <div class="dossier-stage" appReveal>
+        <div class="dossier-collage">
+          <div class="collage-main">
+            <img [src]="dv.heroImageUrl" [alt]="dv.name" />
+          </div>
+          @if (dossierPhotos().length > 1) {
+            <div class="collage-side">
+              @for (ph of dossierPhotos().slice(1, 3); track ph.id) {
+                <button type="button" class="collage-sub" (click)="openLightboxForItem(ph)">
+                  <img [src]="ph.imageUrl" [alt]="ph.title" loading="lazy" />
+                  <span>{{ ph.title }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="dossier-info">
+          <div class="dossier-brand-row">
+            <div class="dossier-logo-box">
+              <app-brand-seal [variant]="venueSealVariant(dv.slug)" />
+            </div>
+            <a [href]="dv.instagramUrl" target="_blank" rel="noopener noreferrer" class="minimal-link">
+              {{ dv.instagramHandle }} ↗
+            </a>
+          </div>
+
+          <h3>{{ dv.name }}</h3>
+          <p class="dossier-tagline">“{{ dv.tagline }}”</p>
+          <p class="dossier-desc">{{ dv.description }}</p>
+
+          <div class="dossier-specs tabular-nums">
+            <div>
+              <small>Capacidad</small>
+              <strong>{{ dv.minCapacity }}–{{ dv.maxCapacity }}</strong>
+            </div>
+            <div>
+              <small>Formato</small>
+              <strong>{{ dv.areaType }}</strong>
+            </div>
+            <div>
+              <small>Teléfono</small>
+              <strong>{{ dv.phone }}</strong>
+            </div>
+          </div>
+
+          <ul class="dossier-features">
+            @for (feat of dv.features; track feat) {
+              <li>{{ feat }}</li>
+            }
+          </ul>
+
+          <p class="dossier-address">{{ dv.address }} · {{ dv.city }}</p>
+
+          <div class="dossier-actions">
+            <button type="button" class="btn-primary" (click)="exploreVenue(dv.slug)">
+              Ver Paquetes →
+            </button>
+            <a [href]="dv.mapsUrl" target="_blank" rel="noopener noreferrer" class="hairline-btn">
+              Google Maps ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 03 · FRAMELESS SPLIT-LENS COMPARATOR + DÉCOR SWATCHES -->
+<section id="comparador" class="section-block surface-band">
+  <div class="container">
+    <div class="section-header-left" appReveal>
+      <div>
+        <span class="editorial-kicker">Atmósferas &amp; Montajes</span>
+        <h2>Compara <em>luz y estilo</em></h2>
+      </div>
+      <div class="lens-pickers-row">
+        <select [value]="leftLensVenue()" (change)="onLeftLensChange($event)" aria-label="Espacio izquierdo">
+          <option value="imperio-zafiro">Imperio Zafiro</option>
+          <option value="campestre-zafiro">Campestre Zafiro</option>
+          <option value="piscina-zafiro">Piscina Zafiro</option>
+        </select>
+        <div class="lens-mode-switch" role="group" aria-label="Iluminación">
+          <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">☀ Día</button>
+          <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">✦ Noche</button>
+        </div>
+        <select [value]="rightLensVenue()" (change)="onRightLensChange($event)" aria-label="Espacio derecho">
+          <option value="piscina-zafiro">Piscina Zafiro</option>
+          <option value="campestre-zafiro">Campestre Zafiro</option>
+          <option value="imperio-zafiro">Imperio Zafiro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="lens-stage" appReveal>
+      <img [src]="comparatorRightImg()" [alt]="comparatorRightLabel()" class="lens-img" />
+      <div class="lens-top-layer" [style.clip-path]="'inset(0 ' + (100 - lensPercent()) + '% 0 0)'">
+        <img [src]="comparatorLeftImg()" [alt]="comparatorLeftLabel()" class="lens-img" />
+      </div>
+
+      <span class="lens-label left">{{ comparatorLeftLabel() }}</span>
+      <span class="lens-label right">{{ comparatorRightLabel() }}</span>
+
+      <div class="lens-divider" [style.left.%]="lensPercent()" aria-hidden="true">
+        <div class="lens-handle">‹ ›</div>
+      </div>
+
+      <input
+        type="range"
+        min="10"
+        max="90"
+        [value]="lensPercent()"
+        (input)="onLensInput($event)"
+        class="lens-range-overlay"
+        aria-label="Deslizar comparador"
+      />
+    </div>
+
+    <!-- Minimalist Décor Swatch Strip -->
+    <div id="decoracion" class="decor-strip-wrap" appReveal>
+      <div class="decor-strip-head">
+        <span class="editorial-kicker">Curaduría Escenográfica</span>
+        <span class="decor-hint">Toca una paleta para aplicarla a tu cotización</span>
+      </div>
+      <div class="decor-strip">
+        @for (st of decorStyles; track st.id) {
+          <button
+            type="button"
+            class="decor-mini-card"
+            [class.active]="activeDecorId() === st.id"
+            (click)="activeDecorId.set(st.id)"
+          >
+            <img [src]="st.imageUrl" [alt]="st.title" loading="lazy" />
+            <div class="decor-mini-meta">
+              <div class="decor-mini-swatches">
+                @for (sw of st.swatches.slice(0, 3); track sw) {
+                  <i [style.background]="sw"></i>
+                }
+              </div>
+              <span class="decor-mini-venue">{{ st.venueLabel }}</span>
+              <strong>{{ st.title }}</strong>
+            </div>
+          </button>
+        }
+      </div>
+
+      @if (activeDecor(); as decor) {
+        <div class="decor-active-bar">
+          <div>
+            <strong>{{ decor.title }}</strong> · <span>{{ decor.subtitle }}</span>
+          </div>
+          <button type="button" class="hairline-btn" (click)="applyDecorToQuote(decor)">
+            Usar en cotización →
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 04 · ASESOR INTELIGENTE & COMPARATIVA -->
+<section id="asesor" class="section-block">
+  <div class="container">
+    <div appReveal>
+      <app-venue-matcher (chooseVenue)="exploreVenue($event)" />
+    </div>
+  </div>
+</section>
+
+<!-- 05 · MINIMALIST PACKAGES COLLECTION -->
+<section id="paquetes" class="section-block surface-band">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <span class="editorial-kicker">Colección de Paquetes</span>
+      <h2>Transparencia desde el <em>primer vistazo</em></h2>
+      <p>
+        Los paquetes <strong>Tarifa Publicada IG</strong> son precios reales publicados en Instagram (<strong>$39,900</strong>, <strong>$6,790</strong> y <strong>$17,900</strong>). Los <strong>Ejemplo Personalizable</strong> son bases sugeridas editables.
+      </p>
+    </div>
+
+    <div class="mood-pills-row" appReveal>
+      @for (mood of eventMoods; track mood.id) {
+        <button
+          type="button"
+          class="mood-pill"
+          [class.active]="activeMoodId() === mood.id"
+          (click)="selectEventMood(mood)"
+        >
+          {{ mood.label }}
+        </button>
+      }
+    </div>
+
+    <div class="filter-bar" appReveal>
+      <div class="filter-group" role="group" aria-label="Filtrar por sede">
+        <button type="button" class="filter-chip" [class.active]="selectedVenueFilter() === 'all'" (click)="filterByVenue('all')">
+          Las 3
+        </button>
+        <button type="button" class="filter-chip" [class.active]="selectedVenueFilter() === 'imperio-zafiro'" (click)="filterByVenue('imperio-zafiro')">
+          Imperio
+        </button>
+        <button type="button" class="filter-chip" [class.active]="selectedVenueFilter() === 'campestre-zafiro'" (click)="filterByVenue('campestre-zafiro')">
+          Campestre
+        </button>
+        <button type="button" class="filter-chip" [class.active]="selectedVenueFilter() === 'piscina-zafiro'" (click)="filterByVenue('piscina-zafiro')">
+          Piscina
+        </button>
+      </div>
+
+      <div class="filter-group" role="group" aria-label="Filtrar por ocasión">
+        @for (cat of categories(); track cat) {
+          <button
+            type="button"
+            class="filter-chip ghost"
+            [class.active]="selectedCategoryFilter() === cat"
+            (click)="selectedCategoryFilter.set(cat)"
+          >
+            {{ cat === 'all' ? 'Todas' : cat }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="packages-grid">
+      @for (pkg of filteredPackages(); track pkg.id; let i = $index) {
+        <article
+          class="package-card"
+          [attr.data-venue]="pkg.venueSlug"
+          [class.mood-match]="isMoodRecommended(pkg)"
+          appReveal
+          [revealDelay]="(i % 4) * 50"
+          appTiltGlow
+        >
+          <div class="pkg-top">
+            <span class="pkg-venue-tag">{{ pkg.venueName }}</span>
+            @if (pkg.badge) {
+              <span class="pkg-badge" [class.verified-ig]="pkg.badge === 'Tarifa Publicada IG'">
+                {{ pkg.badge === 'Tarifa Publicada IG' ? 'Tarifa IG' : 'Editable' }}
+              </span>
+            }
+          </div>
+
+          <h3>{{ pkg.name }}</h3>
+          <p class="pkg-subtitle">{{ pkg.subtitle }}</p>
+
+          <div class="pkg-price-row tabular-nums">
+            <div class="pkg-price">{{ formatMxn(pkg.basePrice) }} <span>MXN</span></div>
+            <div class="pkg-deposit">Aparta {{ formatMxn(pkg.depositAmount) }} · {{ pkg.minGuests }}–{{ pkg.maxGuests }} pers. · {{ pkg.durationHours }}h</div>
+          </div>
+
+          <ul class="pkg-includes">
+            @for (inc of pkg.includes; track inc) {
+              <li>{{ inc }}</li>
+            }
+          </ul>
+
+          <button type="button" class="hairline-btn pkg-select-btn" (click)="selectPackageForBuilder(pkg)">
+            Personalizar →
+          </button>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 06 · SLEEK ATELIER COTIZADOR -->
+<section id="cotizador" class="section-block">
+  <div class="container">
+    <div class="builder-shell" appReveal>
+      <div class="builder-left">
+        <span class="editorial-kicker">Cotizador Instantáneo</span>
+        <h2>Arma tu presupuesto <em>a medida</em></h2>
+
+        <div class="builder-pkg-pills">
+          @for (pkg of packages(); track pkg.id) {
+            <button
+              type="button"
+              class="builder-pkg-pill"
+              [class.active]="selectedPackage()?.id === pkg.id"
+              (click)="selectPackageForBuilder(pkg, false)"
+            >
+              <span>{{ pkg.venueName }}</span>
+              <strong>{{ pkg.name }}</strong>
+              <small class="tabular-nums">{{ formatMxn(pkg.basePrice) }}</small>
+            </button>
+          }
+        </div>
+
+        <div class="guest-slider-box">
+          <div class="slider-header">
+            <label for="guestRange">Invitados estimados</label>
+            <span class="guest-readout tabular-nums">{{ builderGuests() }} personas</span>
+          </div>
+          <input
+            id="guestRange"
+            type="range"
+            [min]="builderMinGuests()"
+            [max]="builderMaxGuests()"
+            step="5"
+            [value]="builderGuests()"
+            (input)="updateBuilderGuests($event)"
+          />
+          <div class="slider-bounds tabular-nums">
+            <span>{{ builderMinGuests() }} mín.</span>
+            <span>{{ builderMaxGuests() }} máx.</span>
+          </div>
+        </div>
+
+        <div class="addons-section">
+          <h3>Extras opcionales</h3>
+          <div class="addons-grid">
+            @for (addon of addons(); track addon.id) {
+              <button
+                type="button"
+                class="addon-chip"
+                [class.selected]="isAddonSelected(addon.id)"
+                (click)="toggleAddon(addon.id)"
+              >
+                <div class="addon-top">
+                  <strong>{{ addon.name }}</strong>
+                  <span class="addon-price tabular-nums">
+                    @if (addon.price === 0) {
+                      Incluido
+                    } @else if (addon.pricingType === 'PER_GUEST') {
+                      +{{ formatMxn(addon.price) }}/p
+                    } @else {
+                      +{{ formatMxn(addon.price) }}
+                    }
+                  </span>
+                </div>
+                <small>{{ addon.description }}</small>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <aside class="builder-summary">
+        <div class="receipt-card">
+          <span class="receipt-kicker">Resumen Estimado</span>
+          @if (builderVenue(); as bv) {
+            <div class="receipt-venue">
+              <app-brand-seal [variant]="venueSealVariant(bv.slug)" tone="light" class="receipt-seal" />
+            </div>
+          }
+
+          <div class="receipt-lines tabular-nums">
+            <div class="receipt-line">
+              <span>Paquete</span>
+              <strong>{{ selectedPackage()?.name || 'Personalizado' }}</strong>
+            </div>
+            <div class="receipt-line">
+              <span>Invitados</span>
+              <strong>{{ builderGuests() }}</strong>
+            </div>
+            <div class="receipt-line">
+              <span>Extras</span>
+              <strong>{{ selectedAddonsList().length }}</strong>
+            </div>
+            @if (selectedPackage(); as sp) {
+              <div class="receipt-line">
+                <span>Apartado</span>
+                <strong>{{ formatMxn(sp.depositAmount) }} MXN</strong>
+              </div>
+            }
+          </div>
+
+          <div class="receipt-total tabular-nums">
+            <span>Estimado</span>
+            <strong>{{ formatMxn(displayedTotal()) }} <small>MXN</small></strong>
+          </div>
+          <p class="receipt-note">Precios referenciales sujetos a fecha y disponibilidad. CFDI disponible.</p>
+
+          <div class="receipt-actions">
+            <button type="button" class="btn-gold" (click)="proceedToQuoteForm()">
+              Apartar / Generar Folio
+            </button>
+            <a [href]="builderWhatsAppUrl()" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+              Enviar por WhatsApp
+            </a>
+            <div class="receipt-util-row">
+              <button type="button" class="receipt-util-btn" (click)="copyEstimateSummary()">
+                {{ summaryCopied() ? 'Copiado ✓' : 'Copiar' }}
+              </button>
+              <button type="button" class="receipt-util-btn" (click)="printSummary()">
+                Imprimir
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · EDGE-TO-EDGE EDITORIAL GALLERY -->
+<section id="galeria" class="section-block surface-band">
+  <div class="container">
+    <div class="section-header-left" appReveal>
+      <div>
+        <span class="editorial-kicker">Galería Editorial</span>
+        <h2>Momentos <em>reales</em></h2>
+      </div>
+      <div class="filter-group">
+        <button type="button" class="filter-chip" [class.active]="galleryFilter() === 'all'" (click)="galleryFilter.set('all')">
+          Todas ({{ gallery().length }})
+        </button>
+        <button type="button" class="filter-chip" [class.active]="galleryFilter() === 'imperio-zafiro'" (click)="galleryFilter.set('imperio-zafiro')">
+          Imperio
+        </button>
+        <button type="button" class="filter-chip" [class.active]="galleryFilter() === 'campestre-zafiro'" (click)="galleryFilter.set('campestre-zafiro')">
+          Campestre
+        </button>
+        <button type="button" class="filter-chip" [class.active]="galleryFilter() === 'piscina-zafiro'" (click)="galleryFilter.set('piscina-zafiro')">
+          Piscina
+        </button>
+      </div>
+    </div>
+
+    <div class="gallery-grid">
+      @for (item of filteredGallery(); track item.id; let i = $index) {
+        <button type="button" class="gallery-tile" [class.featured]="item.featured" (click)="openLightbox(i)">
+          <img [src]="item.imageUrl" [alt]="item.title" loading="lazy" />
+          <div class="gallery-overlay">
+            <span class="gallery-tag">{{ item.venueName }} · {{ item.eventType }}</span>
+            <h4>{{ item.title }}</h4>
+          </div>
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 08 · SAVE THE DATE STUDIO -->
+<section id="invitacion" class="section-block">
+  <div class="container" appReveal>
+    <app-invitation-studio />
+  </div>
+</section>
+
+<!-- 09 · CONCIERGE & AVAILABILITY STUDIO -->
+<section id="contacto" class="section-block surface-band">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="availability-panel" appReveal>
+        <span class="editorial-kicker">Disponibilidad en Vivo</span>
+        <h2>Consulta tu <em>fecha</em></h2>
+
+        <div class="avail-controls">
+          <div class="field-group">
+            <label for="availVenue">Sede</label>
+            <select id="availVenue" [value]="availabilityVenue()" (change)="onAvailabilityVenueChange($event)">
+              <option value="imperio-zafiro">Imperio Zafiro (100–500)</option>
+              <option value="campestre-zafiro">Campestre Zafiro (Hasta 200)</option>
+              <option value="piscina-zafiro">Piscina Zafiro (30–120)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="availDate">Fecha</label>
+            <input
+              id="availDate"
+              type="date"
+              [min]="minDate"
+              [value]="availabilityDate()"
+              (change)="onAvailabilityDateChange($event)"
+            />
+          </div>
+        </div>
+
+        <app-availability-calendar
+          [venueSlug]="availabilityVenue()"
+          [selectedDate]="availabilityDate()"
+          (datePicked)="pickWeekendDate($event)"
+        />
+
+        <div class="weekend-pills tabular-nums">
+          @for (wk of weekendQuickDates(); track wk.iso) {
+            <button
+              type="button"
+              class="weekend-pill"
+              [class.selected]="availabilityDate() === wk.iso"
+              [class.occupied]="!wk.available"
+              (click)="pickWeekendDate(wk.iso)"
+            >
+              <small>{{ wk.dayName }}</small>
+              <strong>{{ wk.label }}</strong>
+            </button>
+          }
+        </div>
+
+        @if (checkingAvailability()) {
+          <div class="avail-status loading">Verificando...</div>
+        } @else if (availabilityResult(); as av) {
+          <div class="avail-status" [class.available]="av.available" [class.occupied]="!av.available">
+            <strong>{{ av.available ? '✓ Fecha disponible' : 'Fecha ocupada' }}</strong>
+            <p>{{ av.message }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="quote-form-panel" appReveal [revealDelay]="80">
+        @if (quoteSuccess(); as ok) {
+          <div class="quote-success-box">
+            <span class="success-badge">Folio generado</span>
+            <h3>¡Solicitud {{ ok.referenceCode }} lista!</h3>
+            <p>
+              Guardamos tu cotización para <strong>{{ ok.venueName }}</strong> ({{ ok.eventDate }}, {{ ok.guestCount }} invitados) por <strong class="tabular-nums">{{ formatMxn(ok.estimatedTotal) }} MXN</strong>.
+            </p>
+            <div class="success-actions">
+              <a [href]="ok.whatsappMessageUrl" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                Enviar Folio por WhatsApp
+              </a>
+              <button type="button" class="hairline-btn" (click)="resetQuoteSuccess()">
+                Nueva cotización
+              </button>
+            </div>
+          </div>
+        } @else {
+          <form [formGroup]="quoteForm" (ngSubmit)="submitQuote()" novalidate>
+            <span class="editorial-kicker">Reserva</span>
+            <h3>Solicita tu <em>folio</em></h3>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="qVenue">Sede *</label>
+                <select id="qVenue" formControlName="venueSlug">
+                  <option value="imperio-zafiro">Imperio Zafiro</option>
+                  <option value="campestre-zafiro">Campestre Zafiro</option>
+                  <option value="piscina-zafiro">Piscina Zafiro</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qEventType">Celebración *</label>
+                <select id="qEventType" formControlName="eventType">
+                  @for (et of eventTypes; track et) {
+                    <option [value]="et">{{ et }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="qName">Nombre *</label>
+                <input id="qName" type="text" formControlName="clientName" placeholder="Tu nombre" autocomplete="name" />
+              </div>
+              <div class="field-group">
+                <label for="qPhone">WhatsApp *</label>
+                <input id="qPhone" type="tel" formControlName="clientPhone" placeholder="667 123 4567" autocomplete="tel" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field-group">
+                <label for="qDate">Fecha *</label>
+                <input id="qDate" type="date" [min]="minDate" formControlName="eventDate" />
+              </div>
+              <div class="field-group">
+                <label for="qGuests">Invitados *</label>
+                <input id="qGuests" type="number" min="15" max="500" formControlName="guestCount" />
+              </div>
+              <div class="field-group">
+                <label for="qEmail">Correo</label>
+                <input id="qEmail" type="email" formControlName="clientEmail" placeholder="Opcional" autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="qNotes">Detalles o temática</label>
+              <textarea id="qNotes" rows="3" formControlName="notes" placeholder="Color, horario o si requieres facturación..."></textarea>
+            </div>
+
+            <div class="sr-only-honeypot" aria-hidden="true">
+              <label for="qWebsite">Sitio web</label>
+              <input id="qWebsite" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            @if (quoteError(); as err) {
+              <div class="form-error" role="alert">{{ err }}</div>
+            }
+
+            <button type="submit" class="btn-primary submit-btn" [disabled]="submittingQuote()">
+              {{ submittingQuote() ? 'Registrando...' : 'Generar Folio de Cotización' }}
+            </button>
+
+            <div class="silent-security-note">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Protección invisible cifrada y verificación anti-bots</span>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+
+    <!-- Hairline FAQ -->
+    <div id="faq" class="faq-block" appReveal>
+      <span class="editorial-kicker">Preguntas Frecuentes</span>
+      <div class="faq-list">
+        @for (item of faqItems; track item.q; let fi = $index) {
+          <div class="faq-item" [class.open]="openFaqIndex() === fi">
+            <button type="button" class="faq-trigger" [attr.aria-expanded]="openFaqIndex() === fi" (click)="toggleFaq(fi)">
+              <span>{{ item.q }}</span>
+              <span class="faq-icon" aria-hidden="true">{{ openFaqIndex() === fi ? '−' : '+' }}</span>
+            </button>
+            @if (openFaqIndex() === fi) {
+              <div class="faq-answer">
+                <p>{{ item.a }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MINIMALIST FOOTER CON LOS 3 LOGOS ORIGINALES & ACCESO DISCRETO -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-seal-wrap">
+        <app-brand-seal variant="trio" />
+      </div>
+      <p>Tres espacios para celebraciones de autor en Culiacán, Sinaloa.</p>
+    </div>
+    <div>
+      <h4>Imperio &amp; Piscina</h4>
+      <p>Av. Eclipse #3135, Col. Agustina Ramírez</p>
+      <p>100–500 pers. · Piscina 30–120 pers.</p>
+    </div>
+    <div>
+      <h4>Campestre Zafiro</h4>
+      <p>Magisterio Nacional #3251, Col. Agustina Ramírez</p>
+      <p>Palapa &amp; Jardín · Hasta 200 pers.</p>
+    </div>
+    <div>
+      <h4>Contacto</h4>
+      <p><a href="https://wa.me/526671984514" target="_blank" rel="noopener noreferrer">+52 667 198 4514</a></p>
+      <p class="footer-socials">
+        <a href="https://www.instagram.com/imperiozafiro/" target="_blank" rel="noopener noreferrer">&#64;imperiozafiro</a>
+        <a href="https://www.instagram.com/campestrezafiro/" target="_blank" rel="noopener noreferrer">&#64;campestrezafiro</a>
+        <a href="https://www.instagram.com/piscinazafiro/" target="_blank" rel="noopener noreferrer">&#64;piscinazafiro</a>
+      </p>
+    </div>
+  </div>
+  <div class="container footer-legal-bar">
+    <span>© 2026 Grupo Zafiro · Culiacán, Sinaloa</span>
+    <a routerLink="/acceso-privado" class="discreet-access" aria-label="Gestión interna" title="Acceso privado">◆</a>
+  </div>
+</footer>
+
+<!-- SWIPE FILMSTRIP LIGHTBOX -->
+@if (activeLightboxItem(); as lb) {
+  <div
+    class="lightbox-backdrop"
+    (click)="closeLightbox()"
+    (touchstart)="onLightboxTouchStart($event)"
+    (touchend)="onLightboxTouchEnd($event)"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="lb.title"
+  >
+    <div class="lightbox-card" (click)="$event.stopPropagation()">
+      <button type="button" class="lb-close" (click)="closeLightbox()" aria-label="Cerrar galería">✕</button>
+      <img [src]="lb.imageUrl" [alt]="lb.title" class="lb-main-img" />
+      <div class="lb-footer">
+        <div>
+          <span class="gallery-tag">{{ lb.venueName }} · {{ lb.eventType }}</span>
+          <h3>{{ lb.title }}</h3>
+          <p>{{ lb.caption }}</p>
+        </div>
+        <div class="lb-nav">
+          <button type="button" class="btn-gold" (click)="quoteFromLightbox(lb)">Cotizar similar</button>
+          <button type="button" class="btn-ghost" (click)="prevLightbox()">‹</button>
+          <button type="button" class="btn-ghost" (click)="nextLightbox()">›</button>
+        </div>
+      </div>
+
+      <div class="lb-filmstrip">
+        @for (thumb of filteredGallery(); track thumb.id; let ti = $index) {
+          <button
+            type="button"
+            class="lb-thumb"
+            [class.active]="lightboxIndex() === ti"
+            (click)="openLightbox(ti)"
+          >
+            <img [src]="thumb.imageUrl" [alt]="thumb.title" />
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
