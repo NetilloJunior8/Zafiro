@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { Directive, ElementRef, Input, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 
 @Directive({
   selector: '[appReveal]',
@@ -6,6 +6,7 @@ import { Directive, ElementRef, Input, OnDestroy, OnInit, inject } from '@angula
 })
 export class RevealDirective implements OnInit, OnDestroy {
   private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly ngZone = inject(NgZone);
   private observer?: IntersectionObserver;
 
   @Input() revealDelay = 0;
@@ -22,19 +23,21 @@ export class RevealDirective implements OnInit, OnDestroy {
       return;
     }
 
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            node.classList.add('reveal-in');
-            this.observer?.disconnect();
-            break;
+    this.ngZone.runOutsideAngular(() => {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              node.classList.add('reveal-in');
+              this.observer?.disconnect();
+              break;
+            }
           }
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-    this.observer.observe(node);
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      );
+      this.observer.observe(node);
+    });
   }
 
   ngOnDestroy(): void {

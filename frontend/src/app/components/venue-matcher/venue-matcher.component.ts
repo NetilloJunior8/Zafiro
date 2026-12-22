@@ -105,57 +105,57 @@ interface MatchOption {
             <thead>
               <tr>
                 <th></th>
-                <th>Imperio</th>
-                <th>Campestre</th>
-                <th>Piscina</th>
+                <th [class.col-win]="recommendedSlug() === 'imperio-zafiro'">Imperio</th>
+                <th [class.col-win]="recommendedSlug() === 'campestre-zafiro'">Campestre</th>
+                <th [class.col-win]="recommendedSlug() === 'piscina-zafiro'">Piscina</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Capacidad</td>
-                <td><strong>100–500</strong></td>
-                <td><strong>Hasta 200</strong></td>
-                <td><strong>30–120*</strong></td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'"><strong>100–500</strong></td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'"><strong>Hasta 200</strong></td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'"><strong>30–120*</strong></td>
               </tr>
               <tr>
                 <td>Espacio</td>
-                <td>Salón refrigerado + jardín</td>
-                <td>Palapa entelada + jardín</td>
-                <td>Alberca + área refrigerada</td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'">Salón refrigerado + jardín</td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'">Palapa entelada + jardín</td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'">Alberca + área refrigerada</td>
               </tr>
               <tr>
                 <td>Clima</td>
-                <td>Climatizado</td>
-                <td>Aire libre / palapa</td>
-                <td>Alberca + minisplit</td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'">Climatizado</td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'">Aire libre / palapa</td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'">Alberca + minisplit</td>
               </tr>
               <tr>
                 <td>Factura CFDI</td>
-                <td>Disponible</td>
-                <td>Disponible</td>
-                <td>Disponible</td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'">Disponible</td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'">Disponible</td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'">Disponible</td>
               </tr>
               <tr>
                 <td>Tarifa IG</td>
-                <td>Posada $39,900</td>
-                <td>50 pers. $6,790<br />Posada $17,900</td>
-                <td>Bajo cotización</td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'">Posada $39,900</td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'">50 pers. $6,790<br />Posada $17,900</td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'">Bajo cotización</td>
               </tr>
               <tr>
                 <td>Ubicación</td>
-                <td>
+                <td [class.col-win]="recommendedSlug() === 'imperio-zafiro'">
                   Av. Eclipse #3135
                   <button type="button" class="copy-addr" (click)="copyAddress('Av. Eclipse #3135, Col. Agustina Ramírez, C.P. 80028, Culiacán, Sinaloa', 'imp')">
                     {{ copiedKey() === 'imp' ? 'Copiada' : 'Copiar' }}
                   </button>
                 </td>
-                <td>
+                <td [class.col-win]="recommendedSlug() === 'campestre-zafiro'">
                   Magisterio Nac. #3251
                   <button type="button" class="copy-addr" (click)="copyAddress('Magisterio Nacional #3251, Col. Agustina Ramírez, C.P. 80028, Culiacán, Sinaloa', 'camp')">
                     {{ copiedKey() === 'camp' ? 'Copiada' : 'Copiar' }}
                   </button>
                 </td>
-                <td>
+                <td [class.col-win]="recommendedSlug() === 'piscina-zafiro'">
                   Dentro de Imperio
                   <button type="button" class="copy-addr" (click)="copyAddress('Piscina Zafiro (dentro de Imperio Zafiro), Av. Eclipse #3135, Col. Agustina Ramírez, C.P. 80028, Culiacán', 'pool')">
                     {{ copiedKey() === 'pool' ? 'Copiada' : 'Copiar' }}
@@ -179,9 +179,11 @@ interface MatchOption {
 
     .quiz-card,
     .matrix-card {
+      position: relative;
       background: var(--bg-card-solid);
       border: 1px solid var(--border-subtle);
       border-radius: 20px;
+      box-shadow: var(--shadow-soft);
       padding: clamp(1.5rem, 3vw, 2.25rem);
       display: flex;
       flex-direction: column;
@@ -200,9 +202,10 @@ interface MatchOption {
     }
 
     .mini-eyebrow {
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--accent-secondary);
     }
@@ -354,6 +357,21 @@ interface MatchOption {
         color: var(--text-muted);
         font-weight: 500;
         white-space: nowrap;
+      }
+
+      th.col-win,
+      td.col-win {
+        background: var(--surface-tint);
+        transition: background-color 0.3s ease;
+      }
+
+      th.col-win {
+        color: var(--accent-primary);
+        border-bottom: 2px solid var(--accent-gold);
+      }
+
+      tbody tr:last-child td.col-win {
+        border-radius: 0 0 12px 12px;
       }
     }
 

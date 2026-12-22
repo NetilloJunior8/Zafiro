@@ -13,6 +13,7 @@
         <img [src]="activeImperioHeroPhoto()" [alt]="imp.name" class="pillar-bg" />
         <div class="pillar-spotlight"></div>
         <div class="pillar-scrim imperio-scrim"></div>
+        <span class="pillar-frame" aria-hidden="true"></span>
 
         <div class="pillar-top">
           <span class="pillar-index">01</span>
@@ -55,6 +56,7 @@
         <img [src]="activeCampestreHeroPhoto()" [alt]="cam.name" class="pillar-bg" />
         <div class="pillar-spotlight"></div>
         <div class="pillar-scrim campestre-scrim"></div>
+        <span class="pillar-frame" aria-hidden="true"></span>
 
         <div class="pillar-top">
           <span class="pillar-index">02</span>
@@ -97,6 +99,7 @@
         <img [src]="activePiscinaHeroPhoto()" [alt]="pool.name" class="pillar-bg" />
         <div class="pillar-spotlight"></div>
         <div class="pillar-scrim piscina-scrim"></div>
+        <span class="pillar-frame" aria-hidden="true"></span>
 
         <div class="pillar-top">
           <span class="pillar-index">03</span>
@@ -127,12 +130,25 @@
       </article>
     }
 
-    <div class="hero-light-toggle" role="group" aria-label="Ver fotos de día o de noche">
-      <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">
-        ☀ Día
-      </button>
-      <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">
-        ✦ Noche
+    <!-- Subtle non-blocking editorial masthead -->
+    <div class="hero-masthead" aria-hidden="true">
+      <span class="masthead-kicker">◆ Culiacán · Sinaloa ◆</span>
+      <p class="masthead-line">Tres escenarios, <em>una firma</em></p>
+    </div>
+
+    <!-- Bottom-center floating crystal dock (no collision with header) -->
+    <div class="hero-bottom-dock">
+      <div class="hero-light-toggle" role="group" aria-label="Ver fotos de día o de noche">
+        <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">
+          ☀ Día
+        </button>
+        <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">
+          ✦ Noche
+        </button>
+      </div>
+      <button type="button" class="hero-scroll-cue" (click)="scrollTo('salones')">
+        <span>Explorar</span>
+        <i aria-hidden="true">↓</i>
       </button>
     </div>
   </div>
@@ -140,7 +156,7 @@
   <!-- MOBILE / IOS HERO -->
   <div class="mobile-hero">
     <div class="container mobile-hero-inner">
-      <span class="editorial-kicker">Culiacán, Sinaloa</span>
+      <span class="chapter-badge">Culiacán, Sinaloa</span>
       <h1 class="mobile-hero-title">
         Tres espacios,<br /><em>una firma</em> Zafiro
       </h1>
@@ -158,7 +174,16 @@
       </div>
 
       @if (activeMobileVenue(); as mv) {
-        <div class="mobile-stage-card">
+        <div
+          class="mobile-stage-card facet-frame"
+          (touchstart)="onMobileHeroTouchStart($event)"
+          (touchend)="onMobileHeroTouchEnd($event)"
+        >
+          <div class="mobile-story-bars" aria-hidden="true">
+            <span [class.active]="activeMobileStepIndex() === 0"></span>
+            <span [class.active]="activeMobileStepIndex() === 1"></span>
+            <span [class.active]="activeMobileStepIndex() === 2"></span>
+          </div>
           <img [src]="heroPhotoForSlug(mv.slug)" [alt]="mv.name" />
           <div class="mobile-stage-top">
             <span class="mobile-logo-chip" [class.circle]="mv.slug === 'piscina-zafiro'">
@@ -197,11 +222,11 @@
       <app-brand-seal variant="trio" />
     </div>
     <div class="sig-meta tabular-nums">
-      <span><strong>3</strong> Sedes</span>
+      <button type="button" class="sig-stat-btn" (click)="scrollTo('salones')"><strong>3</strong> Sedes</button>
       <i aria-hidden="true"></i>
-      <span><strong>30–500</strong> Invitados</span>
+      <button type="button" class="sig-stat-btn" (click)="scrollTo('asesor')"><strong>30–500</strong> Invitados</button>
       <i aria-hidden="true"></i>
-      <span><strong>CFDI</strong> Facturación</span>
+      <button type="button" class="sig-stat-btn" (click)="scrollTo('paquetes')"><strong>CFDI</strong> Facturación</button>
     </div>
     <button type="button" class="btn-primary sig-cta" (click)="scrollTo('cotizador')">
       Cotizar Evento →
@@ -214,7 +239,7 @@
   <div class="container">
     <div class="dossier-header" appReveal>
       <div>
-        <span class="editorial-kicker">Colección de Espacios</span>
+        <span class="chapter-badge">01 · Colección de Espacios</span>
         <h2>Elige un <em>escenario</em></h2>
       </div>
       <div class="dossier-tabs" role="tablist" aria-label="Explorar las 3 sedes">
@@ -254,9 +279,10 @@
     </div>
 
     @if (activeDossierVenue(); as dv) {
-      <div class="dossier-stage" appReveal>
+      <div class="dossier-stage" [attr.data-venue]="dv.slug" appReveal>
         <div class="dossier-collage">
-          <div class="collage-main">
+          <div class="collage-main facet-frame">
+            <span class="dossier-index-pill tabular-nums">{{ dossierIndexLabel() }}</span>
             <img [src]="dv.heroImageUrl" [alt]="dv.name" />
           </div>
           @if (dossierPhotos().length > 1) {
@@ -312,6 +338,9 @@
             <button type="button" class="btn-primary" (click)="exploreVenue(dv.slug)">
               Ver Paquetes →
             </button>
+            <button type="button" class="hairline-btn" (click)="checkVenueDate(dv.slug)">
+              Consultar Fecha
+            </button>
             <a [href]="dv.mapsUrl" target="_blank" rel="noopener noreferrer" class="hairline-btn">
               Google Maps ↗
             </a>
@@ -327,28 +356,29 @@
   <div class="container">
     <div class="section-header-left" appReveal>
       <div>
-        <span class="editorial-kicker">Atmósferas &amp; Montajes</span>
+        <span class="chapter-badge">02 · Atmósferas &amp; Montajes</span>
         <h2>Compara <em>luz y estilo</em></h2>
       </div>
       <div class="lens-pickers-row">
-        <select [value]="leftLensVenue()" (change)="onLeftLensChange($event)" aria-label="Espacio izquierdo">
-          <option value="imperio-zafiro">Imperio Zafiro</option>
-          <option value="campestre-zafiro">Campestre Zafiro</option>
-          <option value="piscina-zafiro">Piscina Zafiro</option>
-        </select>
+        <div class="lens-pair-presets" role="group" aria-label="Pares rápidos">
+          <button type="button" [class.active]="isLensPair('imperio-zafiro', 'campestre-zafiro')" (click)="setLensPair('imperio-zafiro', 'campestre-zafiro')">
+            Imperio / Campestre
+          </button>
+          <button type="button" [class.active]="isLensPair('imperio-zafiro', 'piscina-zafiro')" (click)="setLensPair('imperio-zafiro', 'piscina-zafiro')">
+            Imperio / Piscina
+          </button>
+          <button type="button" [class.active]="isLensPair('campestre-zafiro', 'piscina-zafiro')" (click)="setLensPair('campestre-zafiro', 'piscina-zafiro')">
+            Campestre / Piscina
+          </button>
+        </div>
         <div class="lens-mode-switch" role="group" aria-label="Iluminación">
           <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">☀ Día</button>
           <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">✦ Noche</button>
         </div>
-        <select [value]="rightLensVenue()" (change)="onRightLensChange($event)" aria-label="Espacio derecho">
-          <option value="piscina-zafiro">Piscina Zafiro</option>
-          <option value="campestre-zafiro">Campestre Zafiro</option>
-          <option value="imperio-zafiro">Imperio Zafiro</option>
-        </select>
       </div>
     </div>
 
-    <div class="lens-stage" appReveal>
+    <div class="lens-stage facet-frame" appReveal>
       <img [src]="comparatorRightImg()" [alt]="comparatorRightLabel()" class="lens-img" />
       <div class="lens-top-layer" [style.clip-path]="'inset(0 ' + (100 - lensPercent()) + '% 0 0)'">
         <img [src]="comparatorLeftImg()" [alt]="comparatorLeftLabel()" class="lens-img" />
@@ -358,7 +388,10 @@
       <span class="lens-label right">{{ comparatorRightLabel() }}</span>
 
       <div class="lens-divider" [style.left.%]="lensPercent()" aria-hidden="true">
-        <div class="lens-handle">‹ ›</div>
+        <div class="lens-handle">
+          <span class="lens-diamond">◆</span>
+          <span>‹ ›</span>
+        </div>
       </div>
 
       <input
@@ -402,8 +435,15 @@
 
       @if (activeDecor(); as decor) {
         <div class="decor-active-bar">
-          <div>
-            <strong>{{ decor.title }}</strong> · <span>{{ decor.subtitle }}</span>
+          <div class="decor-active-info">
+            <div class="decor-active-swatches" aria-hidden="true">
+              @for (sw of decor.swatches; track sw) {
+                <i [style.background]="sw"></i>
+              }
+            </div>
+            <div>
+              <strong>{{ decor.title }}</strong> · <span>{{ decor.subtitle }}</span>
+            </div>
           </div>
           <button type="button" class="hairline-btn" (click)="applyDecorToQuote(decor)">
             Usar en cotización →
@@ -427,11 +467,16 @@
 <section id="paquetes" class="section-block surface-band">
   <div class="container">
     <div class="section-header" appReveal>
-      <span class="editorial-kicker">Colección de Paquetes</span>
+      <span class="chapter-badge">03 · Colección de Paquetes</span>
       <h2>Transparencia desde el <em>primer vistazo</em></h2>
       <p>
         Los paquetes <strong>Tarifa Publicada IG</strong> son precios reales publicados en Instagram (<strong>$39,900</strong>, <strong>$6,790</strong> y <strong>$17,900</strong>). Los <strong>Ejemplo Personalizable</strong> son bases sugeridas editables.
       </p>
+      @if (syncingLive() && packages().length === 0) {
+        <span class="sync-indicator">
+          <i aria-hidden="true"></i>Sincronizando tarifas en vivo…
+        </span>
+      }
     </div>
 
     <div class="mood-pills-row" appReveal>
@@ -477,6 +522,14 @@
       </div>
     </div>
 
+    @if (loading() && packages().length === 0) {
+      <div class="packages-grid" aria-label="Cargando paquetes">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    } @else {
     <div class="packages-grid">
       @for (pkg of filteredPackages(); track pkg.id; let i = $index) {
         <article
@@ -516,6 +569,7 @@
         </article>
       }
     </div>
+    }
   </div>
 </section>
 
@@ -524,7 +578,7 @@
   <div class="container">
     <div class="builder-shell" appReveal>
       <div class="builder-left">
-        <span class="editorial-kicker">Cotizador Instantáneo</span>
+        <span class="chapter-badge">04 · Cotizador Atelier</span>
         <h2>Arma tu presupuesto <em>a medida</em></h2>
 
         <div class="builder-pkg-pills">
@@ -654,7 +708,7 @@
   <div class="container">
     <div class="section-header-left" appReveal>
       <div>
-        <span class="editorial-kicker">Galería Editorial</span>
+        <span class="chapter-badge">05 · Galería Editorial</span>
         <h2>Momentos <em>reales</em></h2>
       </div>
       <div class="filter-group">
@@ -697,6 +751,23 @@
 <!-- 09 · CONCIERGE & AVAILABILITY STUDIO -->
 <section id="contacto" class="section-block surface-band">
   <div class="container">
+    <!-- 4-Step Architectural Journey -->
+    <div class="journey-strip" appReveal>
+      <div class="journey-head">
+        <span class="chapter-badge">06 · Experiencia Zafiro</span>
+        <h2>Tu evento en <em>cuatro pasos</em></h2>
+      </div>
+      <div class="journey-grid">
+        @for (st of processSteps; track st.num) {
+          <article class="journey-step">
+            <span class="journey-num tabular-nums">{{ st.num }}</span>
+            <h3>{{ st.title }}</h3>
+            <p>{{ st.desc }}</p>
+          </article>
+        }
+      </div>
+    </div>
+
     <div class="contact-grid">
       <div class="availability-panel" appReveal>
         <span class="editorial-kicker">Disponibilidad en Vivo</span>
@@ -873,8 +944,9 @@
   </div>
 </section>
 
-<!-- MINIMALIST FOOTER CON LOS 3 LOGOS ORIGINALES & ACCESO DISCRETO -->
+<!-- MINIMALIST FOOTER CON LOS 3 LOGOS ORIGINALES, MARCA DE AGUA & ACCESO DISCRETO -->
 <footer class="site-footer">
+  <div class="footer-watermark" aria-hidden="true">GRUPO ZAFIRO</div>
   <div class="container footer-grid">
     <div class="footer-brand">
       <div class="footer-seal-wrap">
@@ -921,6 +993,7 @@
   >
     <div class="lightbox-card" (click)="$event.stopPropagation()">
       <button type="button" class="lb-close" (click)="closeLightbox()" aria-label="Cerrar galería">✕</button>
+      <span class="lb-counter tabular-nums">{{ (lightboxIndex() ?? 0) + 1 }} / {{ filteredGallery().length }}</span>
       <img [src]="lb.imageUrl" [alt]="lb.title" class="lb-main-img" />
       <div class="lb-footer">
         <div>

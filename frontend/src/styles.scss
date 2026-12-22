@@ -17,8 +17,9 @@
   --accent-secondary: #987131;
   --accent-gold: #b08b4f;
   --accent-emerald: #0f766e;
-  --glow-a: rgba(20, 51, 130, 0.11);
-  --glow-b: rgba(176, 139, 79, 0.12);
+  --glow-a: rgba(20, 51, 130, 0.12);
+  --glow-b: rgba(176, 139, 79, 0.14);
+  --grain-opacity: 0.026;
   --btn-gradient: linear-gradient(135deg, #0b1533 0%, #153585 100%);
   --btn-gold: linear-gradient(135deg, #967030 0%, #c09a56 100%);
   --glass-bg: rgba(250, 248, 244, 0.82);
@@ -49,8 +50,9 @@
   --accent-secondary: #e6ca90;
   --accent-gold: #d6b472;
   --accent-emerald: #34d399;
-  --glow-a: rgba(214, 180, 114, 0.18);
-  --glow-b: rgba(148, 163, 184, 0.12);
+  --glow-a: rgba(214, 180, 114, 0.22);
+  --glow-b: rgba(148, 163, 184, 0.14);
+  --grain-opacity: 0.04;
   --btn-gradient: linear-gradient(135deg, #a6803d 0%, #d6b472 100%);
   --btn-gold: linear-gradient(135deg, #a6803d 0%, #d6b472 100%);
   --glass-bg: rgba(9, 10, 14, 0.8);
@@ -81,8 +83,9 @@
   --accent-secondary: #174536;
   --accent-gold: #174536;
   --accent-emerald: #15803d;
-  --glow-a: rgba(21, 58, 156, 0.13);
-  --glow-b: rgba(23, 69, 54, 0.1);
+  --glow-a: rgba(21, 58, 156, 0.15);
+  --glow-b: rgba(23, 69, 54, 0.12);
+  --grain-opacity: 0.024;
   --btn-gradient: linear-gradient(135deg, #0d2254 0%, #153a9c 100%);
   --btn-gold: linear-gradient(135deg, #174536 0%, #1f644e 100%);
   --glass-bg: rgba(243, 247, 252, 0.84);
@@ -113,8 +116,9 @@
   --accent-secondary: #0369a1;
   --accent-gold: #0ea5e9;
   --accent-emerald: #0f766e;
-  --glow-a: rgba(2, 132, 199, 0.16);
-  --glow-b: rgba(14, 165, 233, 0.12);
+  --glow-a: rgba(2, 132, 199, 0.18);
+  --glow-b: rgba(14, 165, 233, 0.14);
+  --grain-opacity: 0.02;
   --btn-gradient: linear-gradient(135deg, #07304a 0%, #0284c7 100%);
   --btn-gold: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
   --glass-bg: rgba(242, 250, 255, 0.84);
@@ -157,6 +161,97 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile mineral-paper grain (architectural signature) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--grain-opacity, 0.026);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+
+  &::before {
+    content: '◆';
+    font-size: 0.5rem;
+    color: var(--accent-gold);
+    opacity: 0.9;
+  }
+}
+
+/* Precision hairline corner ticks inspired by faceted sapphire geometry */
+.facet-frame {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    z-index: 3;
+    border-color: var(--accent-gold);
+    opacity: 0.72;
+  }
+
+  &::before {
+    top: 10px;
+    left: 10px;
+    border-top: 1px solid var(--accent-gold);
+    border-left: 1px solid var(--accent-gold);
+  }
+
+  &::after {
+    bottom: 10px;
+    right: 10px;
+    border-bottom: 1px solid var(--accent-gold);
+    border-right: 1px solid var(--accent-gold);
+  }
+}
+
+/* Smooth shimmer skeleton while Render free-tier wakes up */
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 290px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-subtle);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(214, 180, 114, 0.14), transparent);
+    animation: shimmerSweep 1.5s infinite;
+  }
+}
+
+@keyframes shimmerSweep {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 h1, h2, h3, .font-serif {
@@ -434,8 +529,13 @@ textarea {
   .island-header-wrap,
   .scroll-progress-track,
   .floating-wa,
+  .mobile-quick-dock,
   .cursor-halo,
   .brand-veil {
+    display: none !important;
+  }
+
+  body::before {
     display: none !important;
   }
 

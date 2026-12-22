@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { ThemeService } from '../../services/theme.service';
+import { FALLBACK_GALLERY, FALLBACK_VENUES } from '../../data/zafiro-fallback.data';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { TiltGlowDirective } from '../../directives/tilt-glow.directive';
 import { BrandSealComponent } from '../../components/brand-seal/brand-seal.component';
@@ -89,10 +90,11 @@ export class HomePageComponent implements OnInit, OnDestroy {
   readonly themeService = inject(ThemeService);
 
   readonly loading = signal(true);
-  readonly venues = signal<Venue[]>([]);
+  readonly syncingLive = signal(true);
+  readonly venues = signal<Venue[]>(FALLBACK_VENUES);
   readonly packages = signal<EventPackage[]>([]);
   readonly addons = signal<PackageAddon[]>([]);
-  readonly gallery = signal<GalleryItem[]>([]);
+  readonly gallery = signal<GalleryItem[]>(FALLBACK_GALLERY);
 
   // Día / Noche Sensorial Mode + 3-Curtain Photo Reels (100% pure photos, zero memes)
   readonly lightMode = signal<'dia' | 'noche'>('dia');
@@ -101,6 +103,11 @@ export class HomePageComponent implements OnInit, OnDestroy {
   readonly imperioReelIdx = signal(0);
   readonly campestreReelIdx = signal(0);
   readonly piscinaReelIdx = signal(0);
+  private mobileHeroTouchStartX = 0;
+  private curtainRaf: number | null = null;
+  private pendingCurtainTarget: HTMLElement | null = null;
+  private pendingCurtainX = 50;
+  private pendingCurtainY = 50;
 
   readonly imperioDayPhotos = [
     '/assets/images/venues/imperio/imperio-04.jpg',
@@ -453,6 +460,20 @@ export class HomePageComponent implements OnInit, OnDestroy {
     return this.venues().find((v) => v.slug === slug) ?? this.venues()[0] ?? null;
   });
 
+  readonly dossierIndexLabel = computed(() => {
+    const slug = this.activeDossierSlug();
+    if (slug === 'campestre-zafiro') return '02 / 03';
+    if (slug === 'piscina-zafiro') return '03 / 03';
+    return '01 / 03';
+  });
+
+  readonly activeMobileStepIndex = computed(() => {
+    const slug = this.mobileSpotlight();
+    if (slug === 'campestre-zafiro') return 1;
+    if (slug === 'piscina-zafiro') return 2;
+    return 0;
+  });
+
   readonly dossierPhotos = computed<GalleryItem[]>(() => {
     const slug = this.activeDossierSlug();
     return this.gallery().filter((g) => g.venueSlug === slug).slice(0, 3);
@@ -613,6 +634,9 @@ export class HomePageComponent implements OnInit, OnDestroy {
     if (this.animFrameId !== null && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(this.animFrameId);
     }
+    if (this.curtainRaf !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.curtainRaf);
+    }
   }
 
   setLightMode(mode: 'dia' | 'noche'): void {
@@ -682,8 +706,40 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.openFaqIndex.update((cur) => (cur === idx ? null : idx));
   }
 
+  setLensPair(left: VenueSlug, right: VenueSlug): void {
+    this.leftLensVenue.set(left);
+    this.rightLensVenue.set(right);
+  }
+
+  isLensPair(left: VenueSlug, right: VenueSlug): boolean {
+    return this.leftLensVenue() === left && this.rightLensVenue() === right;
+  }
+
+  onMobileHeroTouchStart(event: TouchEvent): void {
+    this.mobileHeroTouchStartX = event.changedTouches[0]?.clientX ?? 0;
+  }
+
+  onMobileHeroTouchEnd(event: TouchEvent): void {
+    const endX = event.changedTouches[0]?.clientX ?? 0;
+    const delta = endX - this.mobileHeroTouchStartX;
+    if (Math.abs(delta) < 42) return;
+    const order: VenueSlug[] = ['imperio-zafiro', 'campestre-zafiro', 'piscina-zafiro'];
+    const idx = order.indexOf(this.mobileSpotlight());
+    const nextIdx = delta < 0 ? (idx + 1) % order.length : (idx - 1 + order.length) % order.length;
+    this.setMobileSpotlight(order[nextIdx]);
+  }
+
+  checkVenueDate(slug: string): void {
+    this.availabilityVenue.set(slug);
+    this.quoteForm.patchValue({ venueSlug: slug });
+    this.checkAvailability();
+    this.loadMonthOccupiedDates();
+    this.scrollTo('contacto');
+  }
+
   private loadInitialData(): void {
     this.loading.set(true);
+    this.syncingLive.set(true);
     forkJoin({
       venues: this.api.getVenues(),
       packages: this.api.getPackages(),
@@ -691,20 +747,22 @@ export class HomePageComponent implements OnInit, OnDestroy {
       gallery: this.api.getGallery()
     }).subscribe({
       next: ({ venues, packages, addons, gallery }) => {
-        this.venues.set(venues);
+        if (venues.length) this.venues.set(venues);
         this.packages.set(packages);
         this.addons.set(addons);
-        this.gallery.set(gallery);
+        if (gallery.length) this.gallery.set(gallery);
         const featured = packages.find((p) => p.highlighted) ?? packages[0] ?? null;
         if (featured) {
           this.selectPackageForBuilder(featured, false, false);
         }
         this.loading.set(false);
+        this.syncingLive.set(false);
         this.checkAvailability();
         this.loadMonthOccupiedDates();
       },
       error: () => {
         this.loading.set(false);
+        this.syncingLive.set(false);
       }
     });
   }
@@ -712,8 +770,17 @@ export class HomePageComponent implements OnInit, OnDestroy {
   onCurtainMouseMove(event: MouseEvent): void {
     const el = event.currentTarget as HTMLElement;
     const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-    el.style.setProperty('--my', `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    if (!rect.width || !rect.height) return;
+    this.pendingCurtainTarget = el;
+    this.pendingCurtainX = ((event.clientX - rect.left) / rect.width) * 100;
+    this.pendingCurtainY = ((event.clientY - rect.top) / rect.height) * 100;
+    if (this.curtainRaf !== null) return;
+    this.curtainRaf = requestAnimationFrame(() => {
+      this.curtainRaf = null;
+      if (!this.pendingCurtainTarget) return;
+      this.pendingCurtainTarget.style.setProperty('--mx', `${this.pendingCurtainX.toFixed(1)}%`);
+      this.pendingCurtainTarget.style.setProperty('--my', `${this.pendingCurtainY.toFixed(1)}%`);
+    });
   }
 
   onLensInput(event: Event): void {

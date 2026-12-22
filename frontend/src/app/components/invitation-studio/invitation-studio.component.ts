@@ -72,20 +72,22 @@ interface CardTheme {
       </div>
 
       <div class="inv-preview-wrap">
-        <div
-          class="inv-card"
-          [style.background-image]="'linear-gradient(180deg, rgba(11,12,16,0.22), rgba(11,12,16,0.7)), url(' + currentTheme().img + ')'"
-          [style.color]="currentTheme().ink"
-          [style.border-color]="currentTheme().accent"
-        >
-          <div class="inv-inner-frame" [style.border-color]="currentTheme().accent">
-            <span class="inv-kicker" [style.color]="currentTheme().accent">SAVE THE DATE · CULIACÁN</span>
-            <span class="inv-event">{{ eventLabel }}</span>
-            <h4 class="inv-names">{{ titleText || 'Tu Celebración' }}</h4>
-            <div class="inv-gem" [style.color]="currentTheme().accent">─── ◆ ───</div>
-            <strong class="inv-date tabular-nums">{{ formattedDate() }}</strong>
-            <span class="inv-venue">{{ venueDisplay() }}</span>
-            <small class="inv-address">{{ venueAddress() }}</small>
+        <div class="inv-pedestal facet-frame">
+          <div
+            class="inv-card"
+            [style.background-image]="'linear-gradient(180deg, rgba(11,12,16,0.22), rgba(11,12,16,0.72)), url(' + currentTheme().img + ')'"
+            [style.color]="currentTheme().ink"
+            [style.border-color]="currentTheme().accent"
+          >
+            <div class="inv-inner-frame" [style.border-color]="currentTheme().accent">
+              <span class="inv-kicker" [style.color]="currentTheme().accent">SAVE THE DATE · CULIACÁN</span>
+              <span class="inv-event">{{ eventLabel }}</span>
+              <h4 class="inv-names">{{ titleText || 'Tu Celebración' }}</h4>
+              <div class="inv-gem" [style.color]="currentTheme().accent">─── ◆ ───</div>
+              <strong class="inv-date tabular-nums">{{ formattedDate() }}</strong>
+              <span class="inv-venue">{{ venueDisplay() }}</span>
+              <small class="inv-address">{{ venueAddress() }}</small>
+            </div>
           </div>
         </div>
       </div>
@@ -97,6 +99,7 @@ interface CardTheme {
       background: var(--bg-card-solid);
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
+      box-shadow: var(--shadow-soft);
       padding: clamp(1.5rem, 3.5vw, 2.75rem);
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
@@ -196,16 +199,31 @@ interface CardTheme {
       justify-content: center;
     }
 
+    .inv-pedestal {
+      width: min(392px, 100%);
+      padding: 1.1rem;
+      border-radius: 26px;
+      background: var(--surface-tint);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: center;
+    }
+
     .inv-card {
-      width: min(360px, 100%);
+      width: 100%;
       aspect-ratio: 4 / 5;
-      border-radius: 22px;
+      border-radius: 20px;
       background-size: cover;
       background-position: center;
       border: 2px solid;
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 28px 60px -22px rgba(11, 12, 16, 0.5);
       display: flex;
+      transition: background-image 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .inv-pedestal:hover .inv-card {
+      transform: translateY(-4px);
     }
 
     .inv-inner-frame {
@@ -277,6 +295,10 @@ interface CardTheme {
     @media (max-width: 520px) {
       .field-row {
         grid-template-columns: 1fr;
+      }
+
+      .inv-pedestal {
+        padding: 0.7rem;
       }
     }
   `]
