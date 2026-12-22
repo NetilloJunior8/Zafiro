@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://zafiro-backend.onrender.com/api/:path*"
+      "destination": "https://zafiro-qfs1.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
