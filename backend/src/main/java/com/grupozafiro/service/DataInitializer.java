@@ -39,6 +39,8 @@ public class DataInitializer implements CommandLineRunner {
     private final JdbcTemplate jdbcTemplate;
     private final String defaultAdminEmail;
     private final String defaultAdminPassword;
+    private final String janiAdminEmail;
+    private final String janiAdminPassword;
     private final String datasourceUrl;
 
     public DataInitializer(
@@ -53,6 +55,8 @@ public class DataInitializer implements CommandLineRunner {
             JdbcTemplate jdbcTemplate,
             @Value("${zafiro.admin.default-email:admin@grupozafiro.mx}") String defaultAdminEmail,
             @Value("${zafiro.admin.default-password}") String defaultAdminPassword,
+            @Value("${zafiro.admin.jani-email:jani@grupozafiro.mx}") String janiAdminEmail,
+            @Value("${zafiro.admin.jani-password:JaniZafiro2026!}") String janiAdminPassword,
             @Value("${spring.datasource.url:}") String datasourceUrl
     ) {
         this.venueRepository = venueRepository;
@@ -66,6 +70,8 @@ public class DataInitializer implements CommandLineRunner {
         this.jdbcTemplate = jdbcTemplate;
         this.defaultAdminEmail = defaultAdminEmail.trim().toLowerCase(Locale.ROOT);
         this.defaultAdminPassword = defaultAdminPassword;
+        this.janiAdminEmail = janiAdminEmail.trim().toLowerCase(Locale.ROOT);
+        this.janiAdminPassword = janiAdminPassword;
         this.datasourceUrl = datasourceUrl == null ? "" : datasourceUrl;
     }
 
@@ -74,6 +80,7 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
         ensureSqliteAdminEmailColumn();
         seedAdminUser();
+        seedJaniAdminUser();
 
         if (venueRepository.count() > 0) {
             migrateExistingMediaCleanly();
@@ -461,6 +468,21 @@ public class DataInitializer implements CommandLineRunner {
         } else if (existing.getEmail() == null || existing.getEmail().isBlank()) {
             existing.setEmail(defaultAdminEmail);
             adminUserRepository.save(existing);
+        }
+    }
+
+    private void seedJaniAdminUser() {
+        AdminUser existing = adminUserRepository
+                .findByEmailIgnoreCaseOrUsernameIgnoreCase(janiAdminEmail, "jani")
+                .orElse(null);
+        if (existing == null) {
+            AdminUser jani = new AdminUser();
+            jani.setUsername("jani");
+            jani.setEmail(janiAdminEmail);
+            jani.setPasswordHash(passwordEncoder.encode(janiAdminPassword));
+            jani.setRole("ADMIN");
+            jani.setFailedAttempts(0);
+            adminUserRepository.save(jani);
         }
     }
 

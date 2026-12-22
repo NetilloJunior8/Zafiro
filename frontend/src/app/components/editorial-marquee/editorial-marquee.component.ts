@@ -1,10 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, NgZone, OnDestroy, afterNextRender, inject, signal } from '@angular/core';
 
 @Component({
   selector: 'app-editorial-marquee',
   standalone: true,
   template: `
-    <div class="marquee" aria-label="Bodas, XV Años, Bautizos, Posadas, Pool Parties, Aniversarios y Eventos Empresariales">
+    <div
+      class="marquee"
+      [class.offscreen]="!visible()"
+      aria-label="Bodas, XV Años, Bautizos, Posadas, Pool Parties, Aniversarios y Eventos Empresariales"
+    >
       <div class="marquee-track" aria-hidden="true">
         @for (copy of copies; track copy) {
           <div class="marquee-group">
@@ -23,22 +27,25 @@ import { Component } from '@angular/core';
     .marquee {
       position: relative;
       overflow: hidden;
-      padding: clamp(1.4rem, 3vw, 2.4rem) 0;
+      contain: layout paint;
+      padding: clamp(1.3rem, 2.8vw, 2.2rem) 0;
       border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-canvas);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     }
 
     .marquee-track {
       display: flex;
       width: max-content;
-      animation: mqScroll 42s linear infinite;
-      will-change: transform;
+      animation: mqScroll 44s linear infinite;
     }
 
-    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee:hover .marquee-track,
+    .marquee.offscreen .marquee-track {
+      animation-play-state: paused;
+    }
 
     .marquee-group {
       display: flex;
@@ -51,7 +58,7 @@ import { Component } from '@angular/core';
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 300;
-      font-size: clamp(2.4rem, 6.2vw, 5.6rem);
+      font-size: clamp(2.3rem, 5.8vw, 5.2rem);
       line-height: 1;
       white-space: nowrap;
       color: var(--text-primary);
@@ -77,7 +84,37 @@ import { Component } from '@angular/core';
     }
   `]
 })
-export class EditorialMarqueeComponent {
+export class EditorialMarqueeComponent implements OnDestroy {
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly ngZone = inject(NgZone);
+  private observer?: IntersectionObserver;
+
+  readonly visible = signal(false);
   readonly copies = [0, 1];
   readonly words = ['Bodas', 'XV Años', 'Bautizos', 'Posadas', 'Pool Parties', 'Aniversarios', 'Empresariales'];
+
+  constructor() {
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') {
+        this.visible.set(true);
+        return;
+      }
+      this.ngZone.runOutsideAngular(() => {
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            const isVis = entries.some((e) => e.isIntersecting);
+            if (isVis !== this.visible()) {
+              this.ngZone.run(() => this.visible.set(isVis));
+            }
+          },
+          { rootMargin: '100px 0px' }
+        );
+        this.observer.observe(this.host.nativeElement);
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+  }
 }

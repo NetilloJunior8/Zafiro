@@ -231,6 +231,12 @@ export class ApiService {
     });
   }
 
+  updateAdminGalleryItem(token: string, id: number, payload: unknown): Observable<GalleryItem> {
+    return this.http.put<GalleryItem>(`${this.base}/admin/gallery/${id}`, payload, {
+      headers: this.authHeaders(token)
+    });
+  }
+
   deleteAdminGalleryItem(token: string, id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/admin/gallery/${id}`, {
       headers: this.authHeaders(token)

@@ -4,17 +4,17 @@
       <div class="login-card glass-panel">
         <span class="section-eyebrow">Acceso Privado</span>
         <h1>Grupo Zafiro</h1>
-        <p>Inicia sesión con tu correo autorizado para administrar las 3 sedes, fotos, precios y cotizaciones.</p>
+        <p>Inicia sesión con tu usuario o correo autorizado (ej. <strong>jani</strong> o <strong>jani&#64;grupozafiro.mx</strong>) para administrar sedes, fotos, precios y cotizaciones.</p>
 
         <form [formGroup]="loginForm" (ngSubmit)="login()">
           <div class="field-group">
-            <label for="admEmail">Correo electrónico</label>
+            <label for="admEmail">Correo o usuario</label>
             <input
               id="admEmail"
-              type="email"
+              type="text"
               formControlName="email"
-              placeholder="correo@grupozafiro.mx"
-              autocomplete="email"
+              placeholder="jani o jani@grupozafiro.mx"
+              autocomplete="username"
             />
           </div>
           <div class="field-group">
@@ -33,7 +33,7 @@
           }
 
           <button type="submit" class="btn-primary full" [disabled]="loggingIn()">
-            {{ loggingIn() ? 'Verificando...' : 'Ingresar' }}
+            {{ loggingIn() ? 'Verificando...' : 'Ingresar al Panel' }}
           </button>
         </form>
 
@@ -43,7 +43,7 @@
       <div class="admin-topbar">
         <div>
           <div class="topbar-meta">
-            <span class="section-eyebrow">Sesión: {{ emailLabel() }}</span>
+            <span class="section-eyebrow">Sesión: {{ emailLabel() }} ({{ activeRole() }})</span>
             @if (systemConfig(); as cfg) {
               <span class="cloud-pill" [class.connected]="cfg.supabaseConnected">
                 {{ cfg.databaseMode }} · {{ cfg.storageMode }}
@@ -59,7 +59,7 @@
       </div>
 
       @if (actionMessage(); as msg) {
-        <div class="admin-toast">{{ msg }}</div>
+        <div class="admin-toast" role="status">{{ msg }}</div>
       }
       @if (errorMessage(); as err) {
         <div class="admin-error" role="alert">{{ err }}</div>
@@ -86,7 +86,7 @@
         </div>
       }
 
-      <div class="admin-tabs">
+      <div class="admin-tabs" role="tablist">
         <button type="button" [class.active]="activeTab() === 'quotes'" (click)="activeTab.set('quotes')">
           Cotizaciones ({{ quotes().length }})
         </button>
@@ -105,9 +105,11 @@
         <button type="button" [class.active]="activeTab() === 'dates'" (click)="activeTab.set('dates')">
           Fechas ({{ bookedDates().length }})
         </button>
-        <button type="button" [class.active]="activeTab() === 'access'" (click)="activeTab.set('access')">
-          Accesos &amp; Supabase
-        </button>
+        @if (activeRole() === 'ADMIN') {
+          <button type="button" [class.active]="activeTab() === 'access'" (click)="activeTab.set('access')">
+            Accesos ({{ adminUsers().length }})
+          </button>
+        }
         <button type="button" [class.active]="activeTab() === 'security'" (click)="activeTab.set('security')">
           Seguridad ({{ securityEvents().length }})
         </button>
@@ -141,7 +143,7 @@
                       <td>{{ q.eventType }} · {{ q.eventDate }}<br /><small>{{ q.guestCount }} pers.</small></td>
                       <td class="tabular-nums">{{ formatMxn(q.estimatedTotal) }}</td>
                       <td>
-                        <select [value]="q.status" (change)="updateStatus(q.id, $event)">
+                        <select [value]="q.status" (change)="updateStatus(q.id, $event)" aria-label="Cambiar estado">
                           <option value="NUEVA">NUEVA</option>
                           <option value="CONTACTADA">CONTACTADA</option>
                           <option value="CONFIRMADA">CONFIRMADA</option>
@@ -164,7 +166,7 @@
 
       @if (activeTab() === 'venues') {
         <div class="admin-panel glass-panel">
-          <h2>Editar Información y Fotos de las 3 Sedes</h2>
+          <h2>Editar Información y Foto de Portada de las 3 Sedes</h2>
           <div class="venue-selector-row">
             @for (v of venues(); track v.id) {
               <button
@@ -181,56 +183,63 @@
           <form [formGroup]="venueForm" (ngSubmit)="saveVenue()" class="sub-form no-border">
             <div class="hero-upload-row">
               @if (venueForm.controls.heroImageUrl.value) {
-                <img [src]="venueForm.controls.heroImageUrl.value" alt="Vista previa portada" class="hero-preview-img" />
+                <div class="hero-preview-frame">
+                  <img [src]="venueForm.controls.heroImageUrl.value" alt="Vista previa portada 16:10" class="hero-preview-img" />
+                  <small class="frame-caption">Vista 16:10 (Portada &amp; Dossier)</small>
+                </div>
               }
               <div class="hero-upload-controls">
-                <label class="upload-label">Foto principal de la sede (JPG, PNG o WebP, máx. 5 MB)</label>
+                <label class="upload-label">Foto principal de la sede (abre el Estudio de Encuadre y Tamaño exacto 16:10 o personalizado)</label>
                 <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onHeroFileSelected($event)" />
                 @if (uploadingHero()) {
-                  <small class="uploading-note">Subiendo y verificando imagen...</small>
+                  <small class="uploading-note">Subiendo foto encuadrada...</small>
                 }
-                <input type="text" formControlName="heroImageUrl" placeholder="/assets/... o /api/v1/media/..." />
+                <input type="text" formControlName="heroImageUrl" placeholder="/assets/... o URL subida" />
               </div>
             </div>
 
             <div class="grid-3">
-              <div class="mini-field"><label>Nombre completo</label><input type="text" formControlName="name" /></div>
-              <div class="mini-field"><label>Nombre corto</label><input type="text" formControlName="shortName" /></div>
-              <div class="mini-field"><label>Tipo de área</label><input type="text" formControlName="areaType" /></div>
-              <div class="mini-field"><label>Frase / Tagline</label><input type="text" formControlName="tagline" /></div>
-              <div class="mini-field"><label>Teléfono</label><input type="text" formControlName="phone" /></div>
-              <div class="mini-field"><label>Instagram</label><input type="text" formControlName="instagramHandle" /></div>
-              <div class="mini-field"><label>Dirección</label><input type="text" formControlName="address" /></div>
-              <div class="mini-field"><label>Ciudad</label><input type="text" formControlName="city" /></div>
-              <div class="mini-field"><label>Capacidad mínima</label><input type="number" formControlName="minCapacity" /></div>
-              <div class="mini-field"><label>Capacidad máxima</label><input type="number" formControlName="maxCapacity" /></div>
-              <div class="mini-field"><label>URL WhatsApp</label><input type="text" formControlName="whatsappUrl" /></div>
-              <div class="mini-field"><label>URL Instagram</label><input type="text" formControlName="instagramUrl" /></div>
+              <div class="mini-field"><label>Nombre completo *</label><input type="text" formControlName="name" /></div>
+              <div class="mini-field"><label>Nombre corto *</label><input type="text" formControlName="shortName" /></div>
+              <div class="mini-field"><label>Tipo de área *</label><input type="text" formControlName="areaType" /></div>
+              <div class="mini-field"><label>Frase / Tagline *</label><input type="text" formControlName="tagline" /></div>
+              <div class="mini-field"><label>Teléfono *</label><input type="text" formControlName="phone" /></div>
+              <div class="mini-field"><label>Instagram (@usuario) *</label><input type="text" formControlName="instagramHandle" /></div>
+              <div class="mini-field"><label>Dirección *</label><input type="text" formControlName="address" /></div>
+              <div class="mini-field"><label>Ciudad *</label><input type="text" formControlName="city" /></div>
+              <div class="mini-field"><label>Capacidad mínima *</label><input type="number" min="10" formControlName="minCapacity" /></div>
+              <div class="mini-field"><label>Capacidad máxima *</label><input type="number" min="10" formControlName="maxCapacity" /></div>
+              <div class="mini-field"><label>URL WhatsApp *</label><input type="text" formControlName="whatsappUrl" /></div>
+              <div class="mini-field"><label>URL Instagram *</label><input type="text" formControlName="instagramUrl" /></div>
             </div>
-            <div class="mini-field"><label>URL Google Maps</label><input type="text" formControlName="mapsUrl" /></div>
-            <div class="mini-field"><label>Descripción editorial</label><textarea rows="3" formControlName="description"></textarea></div>
+            <div class="mini-field"><label>URL Google Maps *</label><input type="text" formControlName="mapsUrl" /></div>
+            <div class="mini-field"><label>Descripción editorial *</label><textarea rows="3" formControlName="description"></textarea></div>
             <div class="mini-field"><label>Características destacadas (una por línea)</label><textarea rows="4" formControlName="featuresText"></textarea></div>
 
-            <button type="submit" class="btn-primary">Guardar Cambios de Sede</button>
+            <button type="submit" class="btn-primary" [disabled]="savingVenue()">
+              {{ savingVenue() ? 'Guardando...' : 'Guardar Cambios de Sede' }}
+            </button>
           </form>
         </div>
       }
 
       @if (activeTab() === 'packages') {
         <div class="admin-panel glass-panel">
-          <h2>Paquetes por Sede</h2>
+          <h2>Paquetes y Precios por Sede</h2>
           <div class="admin-pkg-list">
             @for (p of packages(); track p.id) {
-              <div class="admin-pkg-row">
+              <div class="admin-pkg-row" [class.editing-row]="editingPackageId() === p.id">
                 <div>
                   <span class="badge-mini">{{ p.venueName }}</span>
-                  <strong>{{ p.name }}</strong> — {{ formatMxn(p.basePrice) }} MXN
-                  <small>{{ p.minGuests }}–{{ p.maxGuests }} pers. · {{ p.badge || 'Sin etiqueta' }} · {{ p.active ? 'Activo' : 'Oculto' }}</small>
+                  <strong>{{ p.name }}</strong> — <span class="tabular-nums">{{ formatMxn(p.basePrice) }} MXN</span>
+                  <small class="tabular-nums">
+                    Aparta {{ formatMxn(p.depositAmount) }} · {{ p.minGuests }}–{{ p.maxGuests }} pers. · {{ p.durationHours }}h · {{ p.badge || 'Sin etiqueta' }} · {{ p.active ? 'Visible en web' : 'Oculto' }}
+                  </small>
                 </div>
                 <div class="row-btns">
                   <button type="button" class="btn-ghost" (click)="editPackage(p)">Editar</button>
                   <button type="button" class="btn-ghost" (click)="togglePackageActive(p)">
-                    {{ p.active ? 'Desactivar' : 'Activar' }}
+                    {{ p.active ? 'Ocultar' : 'Mostrar' }}
                   </button>
                   <button type="button" class="btn-ghost danger-btn" (click)="deletePackage(p.id)">Eliminar</button>
                 </div>
@@ -238,30 +247,78 @@
             }
           </div>
 
-          <form [formGroup]="newPackageForm" (ngSubmit)="createPackage()" class="sub-form">
-            <h3>{{ editingPackageId() !== null ? 'Editar Paquete Seleccionado' : 'Agregar Nuevo Paquete' }}</h3>
+          <form id="packageEditorForm" [formGroup]="newPackageForm" (ngSubmit)="createPackage()" class="sub-form">
+            <h3>{{ editingPackageId() !== null ? 'Editando Paquete Seleccionado' : 'Crear Nuevo Paquete' }}</h3>
             <div class="grid-3">
-              <select formControlName="venueSlug">
-                <option value="imperio-zafiro">Imperio Zafiro</option>
-                <option value="campestre-zafiro">Campestre Zafiro</option>
-                <option value="piscina-zafiro">Piscina Zafiro</option>
-              </select>
-              <input type="text" formControlName="name" placeholder="Nombre del paquete" />
-              <input type="text" formControlName="category" placeholder="Categoría (ej. Bodas)" />
-              <input type="text" formControlName="badge" placeholder="Etiqueta (ej. Tarifa Publicada IG)" />
-              <input type="text" formControlName="subtitle" placeholder="Descripción corta" />
-              <input type="number" formControlName="basePrice" placeholder="Precio base MXN" />
-              <input type="number" formControlName="depositAmount" placeholder="Apartado MXN" />
-              <input type="number" formControlName="minGuests" placeholder="Invitados mín." />
-              <input type="number" formControlName="maxGuests" placeholder="Invitados máx." />
+              <div class="mini-field">
+                <label>Sede *</label>
+                <select formControlName="venueSlug">
+                  <option value="imperio-zafiro">Imperio Zafiro</option>
+                  <option value="campestre-zafiro">Campestre Zafiro</option>
+                  <option value="piscina-zafiro">Piscina Zafiro</option>
+                </select>
+              </div>
+              <div class="mini-field">
+                <label>Nombre del paquete *</label>
+                <input type="text" formControlName="name" placeholder="Ej. Gala Zafiro 200" />
+              </div>
+              <div class="mini-field">
+                <label>Categoría *</label>
+                <input type="text" formControlName="category" placeholder="Ej. Bodas & XV Años" />
+              </div>
+              <div class="mini-field">
+                <label>Etiqueta (Badge)</label>
+                <input type="text" formControlName="badge" placeholder="Tarifa Publicada IG o Ejemplo Personalizable" />
+              </div>
+              <div class="mini-field">
+                <label>Precio base (MXN) *</label>
+                <input type="number" min="0" step="100" formControlName="basePrice" />
+              </div>
+              <div class="mini-field">
+                <label>Monto de apartado (MXN) *</label>
+                <input type="number" min="0" step="100" formControlName="depositAmount" />
+              </div>
+              <div class="mini-field">
+                <label>Invitados mínimos *</label>
+                <input type="number" min="1" max="2000" formControlName="minGuests" />
+              </div>
+              <div class="mini-field">
+                <label>Invitados máximos *</label>
+                <input type="number" min="1" max="2000" formControlName="maxGuests" />
+              </div>
+              <div class="mini-field">
+                <label>Duración del evento (horas) *</label>
+                <input type="number" min="1" max="48" formControlName="durationHours" />
+              </div>
             </div>
-            <textarea rows="3" formControlName="includesText" placeholder="Una prestación por línea"></textarea>
+
+            <div class="grid-3">
+              <div class="mini-field span-2">
+                <label>Descripción corta / Subtítulo *</label>
+                <input type="text" formControlName="subtitle" placeholder="Resumen atractivo de lo que ofrece este paquete" />
+              </div>
+              <div class="mini-field">
+                <label>Orden en lista</label>
+                <input type="number" min="0" formControlName="displayOrder" />
+              </div>
+            </div>
+
+            <label class="checkbox-inline">
+              <input type="checkbox" formControlName="highlighted" />
+              Marcar como paquete sugerido / destacado en el cotizador
+            </label>
+
+            <div class="mini-field">
+              <label>¿Qué incluye este paquete? (escribe una prestación por línea) *</label>
+              <textarea rows="4" formControlName="includesText" placeholder="Renta de espacio por 5 horas&#10;Mobiliario y mantelería&#10;Servicio de facturación CFDI"></textarea>
+            </div>
+
             <div class="row-btns">
-              <button type="submit" class="btn-primary">
-                {{ editingPackageId() !== null ? 'Guardar Cambios' : 'Guardar Paquete' }}
+              <button type="submit" class="btn-primary" [disabled]="savingPackage()">
+                {{ savingPackage() ? 'Guardando...' : (editingPackageId() !== null ? 'Guardar Cambios del Paquete' : 'Publicar Nuevo Paquete') }}
               </button>
               @if (editingPackageId() !== null) {
-                <button type="button" class="btn-ghost" (click)="cancelPackageEdit()">Cancelar</button>
+                <button type="button" class="btn-ghost" (click)="cancelPackageEdit()">Cancelar edición</button>
               }
             </div>
           </form>
@@ -273,10 +330,10 @@
           <h2>Extras &amp; Servicios Opcionales</h2>
           <div class="admin-pkg-list">
             @for (a of addons(); track a.id) {
-              <div class="admin-pkg-row">
+              <div class="admin-pkg-row" [class.editing-row]="editingAddonId() === a.id">
                 <div>
                   <span class="badge-mini">{{ a.category }}</span>
-                  <strong>{{ a.name }}</strong> — {{ formatMxn(a.price) }} ({{ a.pricingType === 'PER_GUEST' ? 'por invitado' : 'fijo' }})
+                  <strong>{{ a.name }}</strong> — {{ formatMxn(a.price) }} ({{ a.pricingType === 'PER_GUEST' ? 'por invitado' : 'precio fijo' }})
                   <small>{{ a.description }} · {{ a.active ? 'Visible' : 'Oculto' }}</small>
                 </div>
                 <div class="row-btns">
@@ -291,16 +348,19 @@
           </div>
 
           <form [formGroup]="newAddonForm" (ngSubmit)="createAddon()" class="sub-form">
-            <h3>{{ editingAddonId() !== null ? 'Editar Extra Seleccionado' : 'Agregar Nuevo Extra' }}</h3>
+            <h3>{{ editingAddonId() !== null ? 'Editando Extra Seleccionado' : 'Agregar Nuevo Extra' }}</h3>
             <div class="grid-3">
-              <input type="text" formControlName="name" placeholder="Nombre del extra" />
-              <input type="text" formControlName="category" placeholder="Categoría (ej. Producción)" />
-              <input type="number" formControlName="price" placeholder="Precio MXN" />
-              <select formControlName="pricingType">
-                <option value="FLAT">Precio fijo</option>
-                <option value="PER_GUEST">Por invitado</option>
-              </select>
-              <input type="text" formControlName="description" placeholder="Descripción breve" />
+              <div class="mini-field"><label>Nombre del extra *</label><input type="text" formControlName="name" placeholder="Ej. Hora Extra" /></div>
+              <div class="mini-field"><label>Categoría *</label><input type="text" formControlName="category" placeholder="Ej. Producción" /></div>
+              <div class="mini-field"><label>Precio (MXN) *</label><input type="number" min="0" formControlName="price" /></div>
+              <div class="mini-field">
+                <label>Tipo de cobro *</label>
+                <select formControlName="pricingType">
+                  <option value="FLAT">Precio fijo por evento</option>
+                  <option value="PER_GUEST">Precio por invitado</option>
+                </select>
+              </div>
+              <div class="mini-field span-2"><label>Descripción breve *</label><input type="text" formControlName="description" placeholder="Detalle corto del servicio" /></div>
             </div>
             <div class="row-btns">
               <button type="submit" class="btn-primary">
@@ -316,9 +376,9 @@
 
       @if (activeTab() === 'gallery') {
         <div class="admin-panel glass-panel">
-          <h2>Galería Editorial · Subida Real de Fotos</h2>
+          <h2>Galería Editorial · Subida con Encuadre y Tamaño Exacto</h2>
 
-          <form [formGroup]="newGalleryForm" (ngSubmit)="createGalleryItem()" class="sub-form no-border">
+          <form id="galleryEditorForm" [formGroup]="newGalleryForm" (ngSubmit)="createGalleryItem()" class="sub-form no-border">
             <div
               class="dropzone"
               [class.dragging]="dragActive()"
@@ -327,44 +387,82 @@
               (drop)="onDropGalleryFile($event)"
             >
               @if (newGalleryForm.controls.imageUrl.value) {
-                <img [src]="newGalleryForm.controls.imageUrl.value" alt="Vista previa" class="drop-preview" />
+                <div class="gallery-live-card-preview" [class.featured]="newGalleryForm.controls.featured.value">
+                  <img [src]="newGalleryForm.controls.imageUrl.value" alt="Vista previa real" />
+                  <span>{{ newGalleryForm.controls.featured.value ? 'Vista 16:10 (2 col)' : 'Vista 4:4.6 Lookbook' }}</span>
+                </div>
               }
-              <div>
-                <strong>{{ uploadingGallery() ? 'Validando y subiendo imagen...' : 'Arrastra una foto aquí o selecciónala de tu dispositivo' }}</strong>
-                <small>Solo imágenes reales JPG, PNG o WebP (máx. 5 MB · verificación binaria anti-malware).</small>
+              <div class="dropzone-copy">
+                <strong>{{ uploadingGallery() ? 'Procesando y subiendo imagen...' : 'Arrastra una foto aquí o selecciónala de tu dispositivo' }}</strong>
+                <small>Al elegir una imagen se abrirá el <strong>Estudio de Encuadre y Tamaño</strong> para ajustarla exactamente como se verá en la página (o personalizar sus medidas) sin que pierda calidad ni se deforme.</small>
+                @if (lastUploadedInfo(); as info) {
+                  <span class="uploaded-meta-pill">✓ Imagen lista: {{ info }}</span>
+                }
                 <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onGalleryFileSelected($event)" />
               </div>
             </div>
 
             <div class="grid-3">
-              <select formControlName="venueSlug">
-                <option value="imperio-zafiro">Imperio Zafiro</option>
-                <option value="campestre-zafiro">Campestre Zafiro</option>
-                <option value="piscina-zafiro">Piscina Zafiro</option>
-              </select>
-              <input type="text" formControlName="title" placeholder="Título editorial" />
-              <input type="text" formControlName="eventType" placeholder="Tipo (Boda, Pool Party, XV Años...)" />
-              <input type="text" formControlName="imageUrl" placeholder="URL automática al subir (o https://...)" />
-              <input type="text" formControlName="caption" placeholder="Descripción corta" />
-              <label class="checkbox-inline">
-                <input type="checkbox" formControlName="featured" /> Destacar en mosaico
-              </label>
+              <div class="mini-field">
+                <label>Sede *</label>
+                <select formControlName="venueSlug">
+                  <option value="imperio-zafiro">Imperio Zafiro</option>
+                  <option value="campestre-zafiro">Campestre Zafiro</option>
+                  <option value="piscina-zafiro">Piscina Zafiro</option>
+                </select>
+              </div>
+              <div class="mini-field">
+                <label>Título editorial *</label>
+                <input type="text" formControlName="title" placeholder="Ej. Noche de Gala Imperial" />
+              </div>
+              <div class="mini-field">
+                <label>Tipo de celebración *</label>
+                <input type="text" formControlName="eventType" placeholder="Boda, Pool Party, XV Años..." />
+              </div>
+              <div class="mini-field">
+                <label>Descripción corta *</label>
+                <input type="text" formControlName="caption" placeholder="Detalle del montaje o atmósfera" />
+              </div>
+              <div class="mini-field">
+                <label>URL de imagen *</label>
+                <input type="text" formControlName="imageUrl" placeholder="Se llena sola al subir tu foto" />
+              </div>
+              <div class="mini-field">
+                <label>Orden en galería</label>
+                <input type="number" min="0" formControlName="displayOrder" />
+              </div>
             </div>
-            <button type="submit" class="btn-primary">Publicar Foto en Galería</button>
+
+            <label class="checkbox-inline">
+              <input type="checkbox" formControlName="featured" />
+              Mostrar en formato Horizontal Destacado (16:10 · ocupa 2 columnas; desmarcado = Vertical Lookbook 4:4.6)
+            </label>
+
+            <div class="row-btns">
+              <button type="submit" class="btn-primary">
+                {{ editingGalleryId() !== null ? 'Guardar Cambios de Fotografía' : 'Publicar Foto en Galería' }}
+              </button>
+              @if (editingGalleryId() !== null) {
+                <button type="button" class="btn-ghost" (click)="cancelGalleryEdit()">Cancelar edición</button>
+              }
+            </div>
           </form>
 
           <div class="admin-pkg-list">
             @for (g of galleryItems(); track g.id) {
-              <div class="admin-pkg-row">
+              <div class="admin-pkg-row" [class.editing-row]="editingGalleryId() === g.id">
                 <div class="gallery-admin-item">
-                  <img [src]="g.imageUrl" [alt]="g.title" />
+                  <img [src]="g.imageUrl" [alt]="g.title" [class.wide-thumb]="g.featured" />
                   <div>
-                    <span class="badge-mini">{{ g.venueName }} · {{ g.eventType }}</span>
+                    <span class="badge-mini">{{ g.venueName }} · {{ g.eventType }} · {{ g.featured ? 'Horizontal 16:10' : 'Vertical 4:4.6' }}</span>
                     <strong>{{ g.title }}</strong>
                     <small>{{ g.caption }}</small>
                   </div>
                 </div>
-                <button type="button" class="btn-ghost danger-btn" (click)="deleteGalleryItem(g.id)">Eliminar</button>
+                <div class="row-btns">
+                  <button type="button" class="btn-ghost" (click)="editGalleryItem(g)">Editar / Tamaño</button>
+                  <button type="button" class="btn-ghost danger-btn" (click)="deleteGalleryItem(g.id)">Eliminar</button>
+                </div>
               </div>
             }
           </div>
@@ -375,17 +473,17 @@
         <div class="admin-panel glass-panel">
           <h2>Fechas Ocupadas o Bloqueadas</h2>
           <form [formGroup]="newDateForm" (ngSubmit)="addDate()" class="grid-4">
-            <select formControlName="venueSlug">
+            <select formControlName="venueSlug" aria-label="Sede">
               <option value="imperio-zafiro">Imperio Zafiro</option>
               <option value="campestre-zafiro">Campestre Zafiro</option>
               <option value="piscina-zafiro">Piscina Zafiro</option>
             </select>
-            <input type="date" formControlName="eventDate" />
-            <select formControlName="status">
-              <option value="RESERVED">RESERVED</option>
-              <option value="BLOCKED">BLOCKED</option>
+            <input type="date" formControlName="eventDate" aria-label="Fecha" />
+            <select formControlName="status" aria-label="Estado">
+              <option value="RESERVED">Apartada (RESERVED)</option>
+              <option value="BLOCKED">Bloqueada (BLOCKED)</option>
             </select>
-            <input type="text" formControlName="note" placeholder="Nota (opcional)" />
+            <input type="text" formControlName="note" placeholder="Nota opcional (ej. Boda Fam. López)" />
             <button type="submit" class="btn-primary">Bloquear Fecha</button>
           </form>
 
@@ -403,9 +501,9 @@
         </div>
       }
 
-      @if (activeTab() === 'access') {
+      @if (activeTab() === 'access' && activeRole() === 'ADMIN') {
         <div class="admin-panel glass-panel">
-          <h2>Correos Autorizados &amp; Estado de Supabase</h2>
+          <h2>Cuentas Administrativas &amp; Estado de Nube</h2>
 
           @if (systemConfig(); as cfg) {
             <div class="supabase-status-box">
@@ -414,9 +512,7 @@
                 <strong>Almacenamiento de fotos:</strong> {{ cfg.storageMode }}
               </div>
               <small>
-                Para conectar tu proyecto Supabase: ejecuta <code>supabase/schema.sql</code> en el SQL Editor, define las variables
-                <code>ZAFIRO_SUPABASE_DB_URL</code>, <code>ZAFIRO_SUPABASE_URL</code>, <code>ZAFIRO_SUPABASE_ANON_KEY</code> y
-                <code>ZAFIRO_SUPABASE_SERVICE_KEY</code>, y arranca con <code>--spring.profiles.active=supabase</code>.
+                Las cuentas listadas aquí pueden iniciar sesión en <code>/acceso-privado</code> escribiendo su correo o su nombre de usuario (ej. <code>jani</code> o <code>jani&#64;grupozafiro.mx</code>).
               </small>
             </div>
           }
@@ -427,7 +523,7 @@
                 <div>
                   <span class="badge-mini">{{ u.role }}</span>
                   <strong>{{ u.email || u.username }}</strong>
-                  <small>Usuario interno: {{ u.username }} · Intentos fallidos: {{ u.failedAttempts }}</small>
+                  <small>Usuario: <strong>{{ u.username }}</strong> · Intentos fallidos: {{ u.failedAttempts }}</small>
                 </div>
                 <button type="button" class="btn-ghost danger-btn" (click)="deleteAdminUser(u.id)">Revocar Acceso</button>
               </div>
@@ -435,14 +531,17 @@
           </div>
 
           <form [formGroup]="newAdminUserForm" (ngSubmit)="createAdminUser()" class="sub-form">
-            <h3>Autorizar Nuevo Correo</h3>
+            <h3>Autorizar Nueva Cuenta</h3>
             <div class="grid-3">
-              <input type="email" formControlName="email" placeholder="nuevo@grupozafiro.mx" />
-              <input type="password" formControlName="password" placeholder="Contraseña segura (mín. 10)" />
-              <select formControlName="role">
-                <option value="EDITOR">EDITOR</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
+              <div class="mini-field"><label>Correo electrónico *</label><input type="email" formControlName="email" placeholder="correo@grupozafiro.mx" /></div>
+              <div class="mini-field"><label>Contraseña (mín. 10 caracteres) *</label><input type="password" formControlName="password" placeholder="Contraseña segura" /></div>
+              <div class="mini-field">
+                <label>Permisos *</label>
+                <select formControlName="role">
+                  <option value="ADMIN">ADMIN (Control total)</option>
+                  <option value="EDITOR">EDITOR (Contenido y cotizaciones)</option>
+                </select>
+              </div>
             </div>
             <button type="submit" class="btn-primary">Agregar Cuenta</button>
           </form>
@@ -485,3 +584,139 @@
     }
   </div>
 </section>
+
+<!-- MODAL: ESTUDIO DE ENCUADRE Y TAMAÑO DE IMAGEN -->
+@if (studioOpen()) {
+  <div class="studio-backdrop" role="dialog" aria-modal="true" aria-label="Estudio de encuadre y tamaño de imagen">
+    <div class="studio-modal">
+      <div class="studio-header">
+        <div>
+          <span class="section-eyebrow">Estudio Visual de Imagen</span>
+          <h3>Ajusta el encuadre y tamaño exacto</h3>
+          <small class="tabular-nums">
+            Foto original: {{ sourceDimensions().w }}×{{ sourceDimensions().h }} px &nbsp;→&nbsp;
+            <strong>Salida final: {{ studioOutputSize().w }}×{{ studioOutputSize().h }} px</strong>
+          </small>
+        </div>
+        <button type="button" class="btn-ghost" (click)="closeStudio()">✕ Cerrar</button>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-canvas-wrap">
+          <canvas
+            #studioCanvas
+            class="studio-canvas"
+            (pointerdown)="onCanvasPointerDown($event)"
+            (pointermove)="onCanvasPointerMove($event)"
+            (pointerup)="onCanvasPointerUp()"
+            (pointercancel)="onCanvasPointerUp()"
+          ></canvas>
+          <small class="drag-tip">Arrastra la imagen con el cursor o tu dedo para mover el encuadre. Así exactamente se verá publicada.</small>
+        </div>
+
+        <div class="studio-controls">
+          <div class="mini-field">
+            <label>Formato / Tamaño de visualización</label>
+            <div class="preset-pills">
+              @for (pr of imagePresets; track pr.id) {
+                <button
+                  type="button"
+                  class="preset-pill"
+                  [class.active]="studioPreset() === pr.id"
+                  (click)="selectStudioPreset(pr.id)"
+                >
+                  <strong>{{ pr.label }}</strong>
+                  <small>{{ pr.hint }}</small>
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (studioPreset() === 'custom') {
+            <div class="custom-dim-row">
+              <div class="mini-field">
+                <label>Ancho (px)</label>
+                <input
+                  type="number"
+                  min="400"
+                  max="2000"
+                  step="10"
+                  [ngModel]="customWidth()"
+                  (ngModelChange)="customWidth.set($event); onStudioTransformChange()"
+                />
+              </div>
+              <div class="mini-field">
+                <label>Alto (px)</label>
+                <input
+                  type="number"
+                  min="400"
+                  max="2000"
+                  step="10"
+                  [ngModel]="customHeight()"
+                  (ngModelChange)="customHeight.set($event); onStudioTransformChange()"
+                />
+              </div>
+            </div>
+          }
+
+          <div class="slider-ctrl">
+            <div class="slider-top tabular-nums">
+              <label>Zoom</label>
+              <span>{{ (studioZoom() * 100) | number:'1.0-0' }}%</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="2.4"
+              step="0.02"
+              [ngModel]="studioZoom()"
+              (ngModelChange)="studioZoom.set($event); onStudioTransformChange()"
+            />
+          </div>
+
+          <div class="slider-ctrl">
+            <div class="slider-top tabular-nums">
+              <label>Encuadre Horizontal (X)</label>
+              <span>{{ studioPanX() }}%</span>
+            </div>
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              step="1"
+              [ngModel]="studioPanX()"
+              (ngModelChange)="studioPanX.set($event); onStudioTransformChange()"
+            />
+          </div>
+
+          <div class="slider-ctrl">
+            <div class="slider-top tabular-nums">
+              <label>Encuadre Vertical (Y)</label>
+              <span>{{ studioPanY() }}%</span>
+            </div>
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              step="1"
+              [ngModel]="studioPanY()"
+              (ngModelChange)="studioPanY.set($event); onStudioTransformChange()"
+            />
+          </div>
+
+          <div class="studio-actions">
+            <button type="button" class="btn-ghost" (click)="resetStudioFraming()">Centrar encuadre</button>
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="uploadingHero() || uploadingGallery()"
+              (click)="confirmStudioAndUpload()"
+            >
+              {{ (uploadingHero() || uploadingGallery()) ? 'Subiendo en HD...' : 'Aplicar Tamaño y Subir Foto' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

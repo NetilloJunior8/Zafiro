@@ -1,16 +1,13 @@
 -- ============================================================
--- Grupo Zafiro · Registrar cuenta Admin autorizada en Supabase
+-- Grupo Zafiro · Cuentas Admin autorizadas en Supabase
 -- ============================================================
--- Paso 1: Crea primero el usuario en:
---   Supabase Dashboard -> Authentication -> Users -> Add user
---   (Marca "Auto Confirm User" y usa el mismo correo de abajo).
+-- Nota: Al desplegar en Render, DataInitializer crea automáticamente
+-- la cuenta de Jani (usuario: 'jani', correo: 'jani@grupozafiro.mx')
+-- con rol ADMIN si aún no existe en public.admin_users.
 --
--- Paso 2: Reemplaza 'tu-correo@dominio.com' con tu correo real
---   y ejecuta este script en el SQL Editor de Supabase.
---
--- Nota: Cuando ZAFIRO_SUPABASE_URL y ZAFIRO_SUPABASE_ANON_KEY
---   están configurados en Render, la contraseña se valida
---   directamente contra Supabase Auth (GoTrue).
+-- Si deseas agregar otro correo adicional vía Supabase Auth:
+-- 1. Créalo en Supabase Dashboard -> Authentication -> Users -> Add user
+-- 2. Reemplaza 'tu-correo@dominio.com' abajo y ejecuta en SQL Editor.
 -- ============================================================
 
 INSERT INTO public.admin_users (username, email, password_hash, role, failed_attempts, locked_until)

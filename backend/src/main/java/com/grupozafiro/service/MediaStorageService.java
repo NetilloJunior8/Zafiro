@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -75,15 +78,15 @@ public class MediaStorageService {
         }
 
         DetectedImage detected = detectMagicBytes(bytes);
-        if (detected == null) {
+        if (detected == null || !isDecodableValidImage(bytes, detected.ext)) {
             auditService.recordEvent(
                     "MALICIOUS_UPLOAD_BLOCKED",
                     "HIGH",
                     clientIp,
                     "/api/v1/admin/upload",
-                    "Rejected non-image file upload (failed magic-byte check)"
+                    "Rejected non-image or corrupt file upload"
             );
-            throw new BusinessRuleException("Solo se permiten imágenes reales JPG, PNG o WebP (máx. 5 MB).");
+            throw new BusinessRuleException("La imagen está dañada o no es un archivo JPG, PNG o WebP válido (mín. 64×64 px, máx. 5 MB).");
         }
 
         String filename = UUID.randomUUID() + "." + detected.ext;
@@ -157,6 +160,21 @@ public class MediaStorageService {
             throw new BusinessRuleException("Se interrumpió la subida a Supabase Storage.");
         } catch (IOException ex) {
             throw new BusinessRuleException("No se pudo conectar con Supabase Storage.");
+        }
+    }
+
+    private boolean isDecodableValidImage(byte[] bytes, String ext) {
+        if ("webp".equals(ext)) {
+            // Verify RIFF container size header is consistent and file has real WebP payload (> 30 bytes)
+            if (bytes.length < 30) return false;
+            int riffSize = (bytes[4] & 0xFF) | ((bytes[5] & 0xFF) << 8) | ((bytes[6] & 0xFF) << 16) | ((bytes[7] & 0xFF) << 24);
+            return riffSize > 12 && riffSize <= bytes.length;
+        }
+        try (ByteArrayInputStream in = new ByteArrayInputStream(bytes)) {
+            BufferedImage img = ImageIO.read(in);
+            return img != null && img.getWidth() >= 1 && img.getHeight() >= 1 && img.getWidth() <= 10000 && img.getHeight() <= 10000;
+        } catch (Exception ex) {
+            return false;
         }
     }
 

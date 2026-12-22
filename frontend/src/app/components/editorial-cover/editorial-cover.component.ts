@@ -40,7 +40,7 @@ interface CoverSlide {
       @for (s of slides; track s.slug; let i = $index) {
         <div class="cover-slide" [class.active]="i === idx()" [attr.aria-hidden]="i !== idx()">
           <img
-            [src]="s.img"
+            [src]="imageFor(s)"
             [alt]="s.name + ' Zafiro'"
             [attr.loading]="i === 0 ? 'eager' : 'lazy'"
             [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
@@ -81,7 +81,7 @@ interface CoverSlide {
             <span class="feat-kicker">En portada · {{ capacityFor(s) }}</span>
             <h2 class="feat-title" [attr.aria-label]="s.headline">
               @for (w of headlineWords(); track $index) {
-                <span class="feat-word" aria-hidden="true">@for (c of w; track $index) {<span class="feat-ch" [style.--ci]="c.i">{{ c.ch }}</span>}</span>{{ ' ' }}
+                <span class="feat-word" [style.--wi]="$index" aria-hidden="true">{{ w }}</span>{{ ' ' }}
               }
             </h2>
             <p class="feat-deck">{{ s.deck }}</p>
@@ -136,22 +136,25 @@ interface CoverSlide {
       inset: 0;
       z-index: 0;
       opacity: 0;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 
       img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         object-position: center 45%;
-        transform: scale(1.12);
-        transition: transform 8s linear;
-        will-change: transform;
+        transform: scale(1.06);
+        transition: transform 7s ease-out;
       }
 
       &.active {
         opacity: 1;
 
-        img { transform: scale(1.02); }
+        img {
+          will-change: transform;
+          transform: scale(1.01);
+        }
       }
     }
 
@@ -315,12 +318,8 @@ interface CoverSlide {
     .feat-word {
       display: inline-block;
       white-space: nowrap;
-    }
-
-    .feat-ch {
-      display: inline-block;
-      animation: charRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--ci) * 30ms + 120ms);
+      animation: wordRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--wi) * 55ms + 80ms);
     }
 
     .feat-deck {
@@ -459,8 +458,8 @@ interface CoverSlide {
       to { transform: scaleX(1); }
     }
 
-    @keyframes charRise {
-      from { opacity: 0; transform: translate3d(0, 0.6em, 0) rotate(6deg); }
+    @keyframes wordRise {
+      from { opacity: 0; transform: translate3d(0, 0.42em, 0); }
       to { opacity: 1; transform: none; }
     }
 
@@ -479,10 +478,29 @@ interface CoverSlide {
       to { opacity: 1; transform: none; }
     }
 
+    @media (max-height: 760px) and (min-width: 961px) {
+      .cover {
+        min-height: 600px;
+      }
+
+      .cover-line {
+        padding: 0.6rem 0;
+      }
+
+      .cover-feature {
+        padding-bottom: 0.8rem;
+      }
+
+      .cover-wordmark {
+        font-size: clamp(3.8rem, 16svh, 9.5rem);
+      }
+    }
+
     @media (max-width: 960px) {
       .cover {
-        height: calc(100svh - 66px);
-        min-height: 620px;
+        height: auto;
+        min-height: calc(100svh - 66px);
+        max-height: none;
       }
 
       .cover-grid {
@@ -601,12 +619,7 @@ export class EditorialCoverComponent implements OnDestroy {
   readonly current = computed(() => this.slides[this.idx()]);
   readonly currentList = computed(() => [this.current()]);
 
-  readonly headlineWords = computed(() => {
-    let i = 0;
-    return this.current()
-      .headline.split(' ')
-      .map((word) => Array.from(word).map((ch) => ({ ch, i: i++ })));
-  });
+  readonly headlineWords = computed(() => this.current().headline.split(' '));
 
   private reducedMotion = false;
   private touchX = 0;
@@ -633,6 +646,11 @@ export class EditorialCoverComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
+  }
+
+  imageFor(slide: CoverSlide): string {
+    const v = this.venues().find((x) => x.slug === slide.slug);
+    return v?.heroImageUrl ? v.heroImageUrl : slide.img;
   }
 
   capacityFor(slide: CoverSlide): string {

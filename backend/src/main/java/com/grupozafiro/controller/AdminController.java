@@ -163,6 +163,11 @@ public class AdminController {
         return adminService.createGalleryItem(req);
     }
 
+    @PutMapping("/gallery/{id}")
+    public GalleryItemDto updateGalleryItem(@PathVariable Long id, @Valid @RequestBody CreateGalleryItemRequest req) {
+        return adminService.updateGalleryItem(id, req);
+    }
+
     @DeleteMapping("/gallery/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGalleryItem(@PathVariable Long id) {

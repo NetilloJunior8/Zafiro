@@ -26,9 +26,10 @@ import { SplitRevealDirective } from '../../directives/split-reveal.directive';
 
     .chapter {
       position: relative;
-      min-height: min(84svh, 780px);
+      min-height: min(78svh, 720px);
       overflow: hidden;
       isolation: isolate;
+      contain: layout paint;
       display: flex;
       align-items: flex-end;
       background: #06080e;
@@ -44,22 +45,8 @@ import { SplitRevealDirective } from '../../directives/split-reveal.directive';
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform: scale(1.06);
-        will-change: transform;
+        transform: scale(1.03);
       }
-    }
-
-    @supports (animation-timeline: view()) {
-      .ch-media img {
-        animation: chParallax linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 100%;
-      }
-    }
-
-    @keyframes chParallax {
-      from { transform: translate3d(0, -7%, 0) scale(1.16); }
-      to { transform: translate3d(0, 7%, 0) scale(1.16); }
     }
 
     .ch-scrim {

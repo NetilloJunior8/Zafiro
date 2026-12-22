@@ -114,10 +114,11 @@ public class AdminService {
             user.setFailedAttempts(0);
         }
 
-        boolean authenticated;
+        boolean authenticated = false;
         if (isSupabaseAuthEnabled() && identifier.contains("@")) {
             authenticated = verifyWithSupabaseAuth(identifier, req.password());
-        } else {
+        }
+        if (!authenticated && isBcryptHash(user.getPasswordHash())) {
             authenticated = passwordEncoder.matches(req.password(), user.getPasswordHash());
         }
 
@@ -152,6 +153,10 @@ public class AdminService {
 
     private boolean isSupabaseAuthEnabled() {
         return !supabaseUrl.isBlank() && !supabaseAnonKey.isBlank();
+    }
+
+    private boolean isBcryptHash(String hash) {
+        return hash != null && (hash.startsWith("$2a$") || hash.startsWith("$2b$") || hash.startsWith("$2y$")) && hash.length() == 60;
     }
 
     private boolean verifyWithSupabaseAuth(String email, String password) {
@@ -405,6 +410,23 @@ public class AdminService {
     }
 
     @Transactional
+    public GalleryItemDto updateGalleryItem(Long id, CreateGalleryItemRequest req) {
+        GalleryItem item = galleryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Foto no encontrada."));
+        Venue venue = venueRepository.findBySlug(req.venueSlug())
+                .orElseThrow(() -> new ResourceNotFoundException("Salón no encontrado."));
+        String safeUrl = validateSafeMediaUrl(req.imageUrl());
+        item.setVenue(venue);
+        item.setTitle(sanitizer.sanitizeText(req.title()));
+        item.setCaption(sanitizer.sanitizeText(req.caption()));
+        item.setEventType(sanitizer.sanitizeText(req.eventType()));
+        item.setImageUrl(safeUrl);
+        item.setFeatured(req.featured());
+        item.setDisplayOrder(req.displayOrder());
+        return catalogService.toGalleryDto(galleryRepository.save(item));
+    }
+
+    @Transactional
     public void deleteGalleryItem(Long id) {
         if (!galleryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Foto no encontrada.");
@@ -445,6 +467,16 @@ public class AdminService {
     }
 
     private void applyPackageFields(EventPackage pkg, Venue venue, UpsertPackageRequest req) {
+        if (req.maxGuests() < req.minGuests()) {
+            throw new BusinessRuleException("El máximo de invitados no puede ser menor al mínimo de invitados.");
+        }
+        List<String> sanitizedIncludes = req.includes().stream()
+                .map(sanitizer::sanitizeText)
+                .filter(s -> s != null && !s.isBlank())
+                .toList();
+        if (sanitizedIncludes.isEmpty()) {
+            throw new BusinessRuleException("Agrega al menos una prestación válida en el paquete.");
+        }
         pkg.setVenue(venue);
         pkg.setName(sanitizer.sanitizeText(req.name()));
         pkg.setCategory(sanitizer.sanitizeText(req.category()));
@@ -456,9 +488,6 @@ public class AdminService {
         pkg.setMaxGuests(req.maxGuests());
         pkg.setDurationHours(req.durationHours());
         try {
-            List<String> sanitizedIncludes = req.includes().stream()
-                    .map(sanitizer::sanitizeText)
-                    .toList();
             pkg.setIncludesJson(objectMapper.writeValueAsString(sanitizedIncludes));
         } catch (Exception e) {
             pkg.setIncludesJson("[]");

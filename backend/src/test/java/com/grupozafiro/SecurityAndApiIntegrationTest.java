@@ -258,6 +258,76 @@ class SecurityAndApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tagline").value("Alberca privada y área refrigerada renovada"));
 
+        // Verify Jani's admin account works with both email and username, plus gallery & package CRUD
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "jani@grupozafiro.mx",
+                                "password", "JaniZafiro2026!"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("jani"))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
+
+        MvcResult galleryCreate = mockMvc.perform(post("/api/v1/admin/gallery")
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "venueSlug", "imperio-zafiro",
+                                "title", "Montaje Especial Jani",
+                                "caption", "Prueba de tamaño editorial 16:10",
+                                "eventType", "Boda",
+                                "imageUrl", mediaUrl,
+                                "featured", true,
+                                "displayOrder", 25
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.imageUrl").value(mediaUrl))
+                .andReturn();
+        long createdGalleryId = objectMapper.readTree(galleryCreate.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(put("/api/v1/admin/gallery/" + createdGalleryId)
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "venueSlug", "piscina-zafiro",
+                                "title", "Montaje Actualizado Jani",
+                                "caption", "Formato vertical lookbook",
+                                "eventType", "Pool Party",
+                                "imageUrl", mediaUrl,
+                                "featured", false,
+                                "displayOrder", 26
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Montaje Actualizado Jani"))
+                .andExpect(jsonPath("$.featured").value(false));
+
+        mockMvc.perform(delete("/api/v1/admin/gallery/" + createdGalleryId)
+                        .header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isNoContent());
+
+        // Reject package when maxGuests < minGuests with clean 400 error
+        mockMvc.perform(post("/api/v1/admin/packages")
+                        .header("Authorization", "Bearer " + jwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("venueSlug", "imperio-zafiro"),
+                                Map.entry("name", "Paquete Inválido"),
+                                Map.entry("category", "Bodas"),
+                                Map.entry("badge", "Editable"),
+                                Map.entry("subtitle", "Prueba de validación"),
+                                Map.entry("basePrice", 25000.0),
+                                Map.entry("depositAmount", 4000.0),
+                                Map.entry("minGuests", 200),
+                                Map.entry("maxGuests", 100),
+                                Map.entry("durationHours", 5),
+                                Map.entry("includes", List.of("Renta de espacio")),
+                                Map.entry("highlighted", false),
+                                Map.entry("active", true),
+                                Map.entry("displayOrder", 12)
+                        ))))
+                .andExpect(status().isBadRequest());
+
         // Verify staff user creation & deletion
         MvcResult createStaff = mockMvc.perform(post("/api/v1/admin/users")
                         .header("Authorization", "Bearer " + jwt)
