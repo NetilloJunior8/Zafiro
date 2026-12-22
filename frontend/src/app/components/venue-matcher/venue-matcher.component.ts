@@ -182,7 +182,8 @@ interface MatchOption {
       position: relative;
       background: var(--bg-card-solid);
       border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      border-top: 2px solid var(--accent-gold);
+      border-radius: 3px;
       box-shadow: var(--shadow-soft);
       padding: clamp(1.5rem, 3vw, 2.25rem);
       display: flex;

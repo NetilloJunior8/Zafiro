@@ -508,6 +508,27 @@ textarea {
   transform: translate3d(0, 0, 0);
 }
 
+/* Editorial letter-by-letter reveal (SplitRevealDirective) */
+.split-ready .split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.split-ready .split-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.55em, 0) rotate(5deg);
+  transition:
+    opacity 0.7s ease,
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--ci) * var(--split-stagger, 22ms));
+}
+
+.split-ready.split-in .split-char {
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes pulseDot {
   0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0.7); }
   70% { box-shadow: 0 0 0 7px rgba(110, 231, 183, 0); }
@@ -556,6 +577,11 @@ textarea {
   }
 
   .reveal-init {
+    opacity: 1;
+    transform: none;
+  }
+
+  .split-ready .split-char {
     opacity: 1;
     transform: none;
   }

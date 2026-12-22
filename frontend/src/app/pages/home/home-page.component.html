@@ -1,219 +1,5 @@
-<!-- 01 · SAPPHIRE PRISM 3-PILLAR LIVING HERO -->
-<section class="prism-hero" [attr.data-hover]="heroHover()">
-  <div class="desktop-pillars">
-    @if (imperioVenue(); as imp) {
-      <article
-        class="pillar pillar-imperio"
-        [class.expanded]="heroHover() === 'imperio-zafiro'"
-        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'imperio-zafiro'"
-        (mouseenter)="heroHover.set('imperio-zafiro')"
-        (mouseleave)="heroHover.set('none')"
-        (mousemove)="onCurtainMouseMove($event)"
-      >
-        <img [src]="activeImperioHeroPhoto()" [alt]="imp.name" class="pillar-bg" />
-        <div class="pillar-spotlight"></div>
-        <div class="pillar-scrim imperio-scrim"></div>
-        <span class="pillar-frame" aria-hidden="true"></span>
-
-        <div class="pillar-top">
-          <span class="pillar-index">01</span>
-          <span class="pillar-logo-chip">
-            <img src="/assets/images/logos/imperio-original.png" alt="Imperio Zafiro" />
-          </span>
-        </div>
-
-        <div class="pillar-body">
-          <span class="pillar-meta">Salón Climatizado · {{ imp.minCapacity }}–{{ imp.maxCapacity }} pers.</span>
-          <h1 class="pillar-title">Imperio <em>Zafiro</em></h1>
-          <div class="pillar-actions">
-            <button type="button" class="btn-silk" (click)="setDossierVenue('imperio-zafiro'); scrollTo('salones')">
-              Descubrir →
-            </button>
-            <div class="reel-dots" role="group" aria-label="Fotos de Imperio Zafiro">
-              @for (p of imperioReelList(); track p; let idx = $index) {
-                <button
-                  type="button"
-                  [class.active]="imperioReelIdx() === idx"
-                  [attr.aria-label]="'Foto ' + (idx + 1)"
-                  (click)="imperioReelIdx.set(idx)"
-                ></button>
-              }
-            </div>
-          </div>
-        </div>
-      </article>
-    }
-
-    @if (campestreVenue(); as cam) {
-      <article
-        class="pillar pillar-campestre"
-        [class.expanded]="heroHover() === 'campestre-zafiro'"
-        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'campestre-zafiro'"
-        (mouseenter)="heroHover.set('campestre-zafiro')"
-        (mouseleave)="heroHover.set('none')"
-        (mousemove)="onCurtainMouseMove($event)"
-      >
-        <img [src]="activeCampestreHeroPhoto()" [alt]="cam.name" class="pillar-bg" />
-        <div class="pillar-spotlight"></div>
-        <div class="pillar-scrim campestre-scrim"></div>
-        <span class="pillar-frame" aria-hidden="true"></span>
-
-        <div class="pillar-top">
-          <span class="pillar-index">02</span>
-          <span class="pillar-logo-chip">
-            <img src="/assets/images/logos/campestre-original.png" alt="Campestre Zafiro" />
-          </span>
-        </div>
-
-        <div class="pillar-body">
-          <span class="pillar-meta">Palapa &amp; Jardín · Hasta {{ cam.maxCapacity }} pers.</span>
-          <h2 class="pillar-title">Campestre <em>Zafiro</em></h2>
-          <div class="pillar-actions">
-            <button type="button" class="btn-silk" (click)="setDossierVenue('campestre-zafiro'); scrollTo('salones')">
-              Descubrir →
-            </button>
-            <div class="reel-dots" role="group" aria-label="Fotos de Campestre Zafiro">
-              @for (p of campestreReelList(); track p; let idx = $index) {
-                <button
-                  type="button"
-                  [class.active]="campestreReelIdx() === idx"
-                  [attr.aria-label]="'Foto ' + (idx + 1)"
-                  (click)="campestreReelIdx.set(idx)"
-                ></button>
-              }
-            </div>
-          </div>
-        </div>
-      </article>
-    }
-
-    @if (piscinaVenue(); as pool) {
-      <article
-        class="pillar pillar-piscina"
-        [class.expanded]="heroHover() === 'piscina-zafiro'"
-        [class.compressed]="heroHover() !== 'none' && heroHover() !== 'piscina-zafiro'"
-        (mouseenter)="heroHover.set('piscina-zafiro')"
-        (mouseleave)="heroHover.set('none')"
-        (mousemove)="onCurtainMouseMove($event)"
-      >
-        <img [src]="activePiscinaHeroPhoto()" [alt]="pool.name" class="pillar-bg" />
-        <div class="pillar-spotlight"></div>
-        <div class="pillar-scrim piscina-scrim"></div>
-        <span class="pillar-frame" aria-hidden="true"></span>
-
-        <div class="pillar-top">
-          <span class="pillar-index">03</span>
-          <span class="pillar-logo-chip circle">
-            <img src="/assets/images/logos/piscina-original.png" alt="Piscina Zafiro" />
-          </span>
-        </div>
-
-        <div class="pillar-body">
-          <span class="pillar-meta">Alberca &amp; Salón · {{ pool.minCapacity }}–{{ pool.maxCapacity }} pers.</span>
-          <h2 class="pillar-title">Piscina <em>Zafiro</em></h2>
-          <div class="pillar-actions">
-            <button type="button" class="btn-silk" (click)="setDossierVenue('piscina-zafiro'); scrollTo('salones')">
-              Descubrir →
-            </button>
-            <div class="reel-dots" role="group" aria-label="Fotos de Piscina Zafiro">
-              @for (p of piscinaReelList(); track p; let idx = $index) {
-                <button
-                  type="button"
-                  [class.active]="piscinaReelIdx() === idx"
-                  [attr.aria-label]="'Foto ' + (idx + 1)"
-                  (click)="piscinaReelIdx.set(idx)"
-                ></button>
-              }
-            </div>
-          </div>
-        </div>
-      </article>
-    }
-
-    <!-- Subtle non-blocking editorial masthead -->
-    <div class="hero-masthead" aria-hidden="true">
-      <span class="masthead-kicker">◆ Culiacán · Sinaloa ◆</span>
-      <p class="masthead-line">Tres escenarios, <em>una firma</em></p>
-    </div>
-
-    <!-- Bottom-center floating crystal dock (no collision with header) -->
-    <div class="hero-bottom-dock">
-      <div class="hero-light-toggle" role="group" aria-label="Ver fotos de día o de noche">
-        <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">
-          ☀ Día
-        </button>
-        <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">
-          ✦ Noche
-        </button>
-      </div>
-      <button type="button" class="hero-scroll-cue" (click)="scrollTo('salones')">
-        <span>Explorar</span>
-        <i aria-hidden="true">↓</i>
-      </button>
-    </div>
-  </div>
-
-  <!-- MOBILE / IOS HERO -->
-  <div class="mobile-hero">
-    <div class="container mobile-hero-inner">
-      <span class="chapter-badge">Culiacán, Sinaloa</span>
-      <h1 class="mobile-hero-title">
-        Tres espacios,<br /><em>una firma</em> Zafiro
-      </h1>
-
-      <div class="mobile-spot-tabs" role="tablist">
-        <button type="button" [class.active]="mobileSpotlight() === 'imperio-zafiro'" (click)="setMobileSpotlight('imperio-zafiro')">
-          Imperio
-        </button>
-        <button type="button" [class.active]="mobileSpotlight() === 'campestre-zafiro'" (click)="setMobileSpotlight('campestre-zafiro')">
-          Campestre
-        </button>
-        <button type="button" [class.active]="mobileSpotlight() === 'piscina-zafiro'" (click)="setMobileSpotlight('piscina-zafiro')">
-          Piscina
-        </button>
-      </div>
-
-      @if (activeMobileVenue(); as mv) {
-        <div
-          class="mobile-stage-card facet-frame"
-          (touchstart)="onMobileHeroTouchStart($event)"
-          (touchend)="onMobileHeroTouchEnd($event)"
-        >
-          <div class="mobile-story-bars" aria-hidden="true">
-            <span [class.active]="activeMobileStepIndex() === 0"></span>
-            <span [class.active]="activeMobileStepIndex() === 1"></span>
-            <span [class.active]="activeMobileStepIndex() === 2"></span>
-          </div>
-          <img [src]="heroPhotoForSlug(mv.slug)" [alt]="mv.name" />
-          <div class="mobile-stage-top">
-            <span class="mobile-logo-chip" [class.circle]="mv.slug === 'piscina-zafiro'">
-              <img [src]="mv.logoUrl" [alt]="mv.shortName" />
-            </span>
-            <div class="mobile-daynight">
-              <button type="button" [class.active]="lightMode() === 'dia'" (click)="setLightMode('dia')">☀</button>
-              <button type="button" [class.active]="lightMode() === 'noche'" (click)="setLightMode('noche')">✦</button>
-            </div>
-          </div>
-          <div class="mobile-stage-overlay">
-            <span class="mobile-stage-cap">{{ mv.areaType }} · {{ mv.minCapacity }}–{{ mv.maxCapacity }} pers.</span>
-            <h2>{{ mv.shortName }}</h2>
-            <div class="mobile-stage-btns">
-              <button type="button" class="btn-silk" (click)="exploreVenue(mv.slug)">Ver Paquetes</button>
-              <a
-                class="btn-whatsapp"
-                href="https://wa.me/526671984514?text=Hola%20Grupo%20Zafiro%2C%20me%20interesa%20cotizar%20un%20evento."
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-</section>
+<!-- 01 . EDITORIAL MAGAZINE COVER -->
+<app-editorial-cover [venues]="venues()" (explore)="setDossierVenue($event); scrollTo('salones')" (quote)="scrollTo('cotizador')" />
 
 <!-- FULL-WIDTH MINIMALIST SIGNATURE BAND (3 ORIGINAL LOGOS) -->
 <div class="signature-band">
@@ -234,13 +20,22 @@
   </div>
 </div>
 
+<!-- CHAPTER I · LOS ESCENARIOS -->
+<app-chapter-opener
+  numeral="I"
+  kicker="Los Escenarios"
+  title="Tres casas para un mismo apellido"
+  quote="Cada celebración merece un lugar que se recuerde mucho después de que se apaguen las luces."
+  image="/assets/images/venues/imperio/imperio-03.jpg"
+/>
+
 <!-- 02 · INTERACTIVE SINGLE-STAGE VENUE DOSSIER -->
 <section id="salones" class="section-block">
   <div class="container">
     <div class="dossier-header" appReveal>
       <div>
         <span class="chapter-badge">01 · Colección de Espacios</span>
-        <h2>Elige un <em>escenario</em></h2>
+        <h2 appSplitReveal>Elige un <em>escenario</em></h2>
       </div>
       <div class="dossier-tabs" role="tablist" aria-label="Explorar las 3 sedes">
         <button
@@ -357,7 +152,7 @@
     <div class="section-header-left" appReveal>
       <div>
         <span class="chapter-badge">02 · Atmósferas &amp; Montajes</span>
-        <h2>Compara <em>luz y estilo</em></h2>
+        <h2 appSplitReveal>Compara <em>luz y estilo</em></h2>
       </div>
       <div class="lens-pickers-row">
         <div class="lens-pair-presets" role="group" aria-label="Pares rápidos">
@@ -463,12 +258,22 @@
   </div>
 </section>
 
+<!-- EDITORIAL MARQUEE + CHAPTER II · LA COLECCIÓN -->
+<app-editorial-marquee />
+<app-chapter-opener
+  numeral="II"
+  kicker="La Colección"
+  title="El menú de una noche perfecta"
+  quote="Precios claros, extras a tu medida y un folio oficial en minutos. Sin letras pequeñas."
+  image="/assets/images/venues/campestre/campestre-06.jpg"
+/>
+
 <!-- 05 · MINIMALIST PACKAGES COLLECTION -->
 <section id="paquetes" class="section-block surface-band">
   <div class="container">
     <div class="section-header" appReveal>
       <span class="chapter-badge">03 · Colección de Paquetes</span>
-      <h2>Transparencia desde el <em>primer vistazo</em></h2>
+      <h2 appSplitReveal>Transparencia desde el <em>primer vistazo</em></h2>
       <p>
         Los paquetes <strong>Tarifa Publicada IG</strong> son precios reales publicados en Instagram (<strong>$39,900</strong>, <strong>$6,790</strong> y <strong>$17,900</strong>). Los <strong>Ejemplo Personalizable</strong> son bases sugeridas editables.
       </p>
@@ -549,6 +354,7 @@
             }
           </div>
 
+          <span class="pkg-folio tabular-nums">N.º {{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
           <h3>{{ pkg.name }}</h3>
           <p class="pkg-subtitle">{{ pkg.subtitle }}</p>
 
@@ -579,7 +385,7 @@
     <div class="builder-shell" appReveal>
       <div class="builder-left">
         <span class="chapter-badge">04 · Cotizador Atelier</span>
-        <h2>Arma tu presupuesto <em>a medida</em></h2>
+        <h2 appSplitReveal>Arma tu presupuesto <em>a medida</em></h2>
 
         <div class="builder-pkg-pills">
           @for (pkg of packages(); track pkg.id) {
@@ -703,13 +509,22 @@
   </div>
 </section>
 
+<!-- CHAPTER III · EL GRAN DÍA -->
+<app-chapter-opener
+  numeral="III"
+  kicker="El Gran Día"
+  title="Lo que se vive, se queda"
+  quote="Momentos reales en Imperio, Campestre y Piscina Zafiro, contados por quienes ya celebraron con nosotros."
+  image="/assets/images/venues/piscina/piscina-04.jpg"
+/>
+
 <!-- 07 · EDGE-TO-EDGE EDITORIAL GALLERY -->
 <section id="galeria" class="section-block surface-band">
   <div class="container">
     <div class="section-header-left" appReveal>
       <div>
         <span class="chapter-badge">05 · Galería Editorial</span>
-        <h2>Momentos <em>reales</em></h2>
+        <h2 appSplitReveal>Momentos <em>reales</em></h2>
       </div>
       <div class="filter-group">
         <button type="button" class="filter-chip" [class.active]="galleryFilter() === 'all'" (click)="galleryFilter.set('all')">
@@ -732,7 +547,7 @@
         <button type="button" class="gallery-tile" [class.featured]="item.featured" (click)="openLightbox(i)">
           <img [src]="item.imageUrl" [alt]="item.title" loading="lazy" />
           <div class="gallery-overlay">
-            <span class="gallery-tag">{{ item.venueName }} · {{ item.eventType }}</span>
+            <span class="gallery-tag">Fig. {{ i + 1 }} — {{ item.venueName }} · {{ item.eventType }}</span>
             <h4>{{ item.title }}</h4>
           </div>
         </button>
@@ -755,7 +570,7 @@
     <div class="journey-strip" appReveal>
       <div class="journey-head">
         <span class="chapter-badge">06 · Experiencia Zafiro</span>
-        <h2>Tu evento en <em>cuatro pasos</em></h2>
+        <h2 appSplitReveal>Tu evento en <em>cuatro pasos</em></h2>
       </div>
       <div class="journey-grid">
         @for (st of processSteps; track st.num) {
@@ -771,7 +586,7 @@
     <div class="contact-grid">
       <div class="availability-panel" appReveal>
         <span class="editorial-kicker">Disponibilidad en Vivo</span>
-        <h2>Consulta tu <em>fecha</em></h2>
+        <h2 appSplitReveal>Consulta tu <em>fecha</em></h2>
 
         <div class="avail-controls">
           <div class="field-group">

@@ -17,6 +17,10 @@ import { ThemeService } from '../../services/theme.service';
 import { FALLBACK_GALLERY, FALLBACK_VENUES } from '../../data/zafiro-fallback.data';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { TiltGlowDirective } from '../../directives/tilt-glow.directive';
+import { SplitRevealDirective } from '../../directives/split-reveal.directive';
+import { EditorialCoverComponent } from '../../components/editorial-cover/editorial-cover.component';
+import { ChapterOpenerComponent } from '../../components/chapter-opener/chapter-opener.component';
+import { EditorialMarqueeComponent } from '../../components/editorial-marquee/editorial-marquee.component';
 import { BrandSealComponent } from '../../components/brand-seal/brand-seal.component';
 import { VenueMatcherComponent } from '../../components/venue-matcher/venue-matcher.component';
 import { AvailabilityCalendarComponent } from '../../components/availability-calendar/availability-calendar.component';
@@ -76,6 +80,10 @@ interface DecorShowcaseItem {
     RouterLink,
     RevealDirective,
     TiltGlowDirective,
+    SplitRevealDirective,
+    EditorialCoverComponent,
+    ChapterOpenerComponent,
+    EditorialMarqueeComponent,
     BrandSealComponent,
     VenueMatcherComponent,
     AvailabilityCalendarComponent,

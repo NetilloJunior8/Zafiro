@@ -98,7 +98,8 @@ interface CardTheme {
       position: relative;
       background: var(--bg-card-solid);
       border: 1px solid var(--border-subtle);
-      border-radius: 22px;
+      border-top: 2px solid var(--accent-gold);
+      border-radius: 3px;
       box-shadow: var(--shadow-soft);
       padding: clamp(1.5rem, 3.5vw, 2.75rem);
       display: grid;
@@ -202,7 +203,7 @@ interface CardTheme {
     .inv-pedestal {
       width: min(392px, 100%);
       padding: 1.1rem;
-      border-radius: 26px;
+      border-radius: 4px;
       background: var(--surface-tint);
       border: 1px solid var(--border-subtle);
       display: flex;
@@ -212,7 +213,7 @@ interface CardTheme {
     .inv-card {
       width: 100%;
       aspect-ratio: 4 / 5;
-      border-radius: 20px;
+      border-radius: 3px;
       background-size: cover;
       background-position: center;
       border: 2px solid;
